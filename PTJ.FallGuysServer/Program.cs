@@ -22,16 +22,20 @@ namespace CatapultServer.Proxy
             // Start login and gateway servers
             var loginServer = new WebSocketServer(IPAddress.Parse("0.0.0.0"), 443, true) // Bind login server to 127.0.0.1
             {
-                SslConfiguration = { ServerCertificate = new X509Certificate2(path, password) }, // TODO: Assign custom trusted certificate here
-		EnabledSslProtocols = System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls11 | System.Security.Authentication.SslProtocols.Tls
+                SslConfiguration = { 
+			ServerCertificate = new X509Certificate2(path, password), 
+			EnabledSslProtocols = System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls11 | System.Security.Authentication.SslProtocols.Tls
+		}
             };
             loginServer.AddWebSocketService<FGLoginServerProxy>("/ws");
             loginServer.Start();
 
             var gatewayServer = new WebSocketServer(IPAddress.Parse("192.168.1.101"), 440, true) // TODO: Assign localhost IP which is different from 127.0.0.1
             {
-                SslConfiguration = { ServerCertificate = new X509Certificate2(path, password) }, // TODO: Assign custom trusted certificate here
-		EnabledSslProtocols = System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls11 | System.Security.Authentication.SslProtocols.Tls
+                SslConfiguration = { 
+			ServerCertificate = new X509Certificate2(path, password),
+			EnabledSslProtocols = System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls11 | System.Security.Authentication.SslProtocols.Tls
+		}
             };
             gatewayServer.AddWebSocketService<FGGatewayServerProxy>("/ws");
             gatewayServer.Start();
