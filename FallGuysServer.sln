@@ -1,0 +1,22 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FallGuysServer.ClientDebugger", "FallGuysServer.ClientDebugger\FallGuysServer.ClientDebugger.csproj", "{A00C362C-9A45-4DA5-8522-EDCA829472F6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FallGuysServer.Client", "FallGuysServer.Client\FallGuysServer.Client.csproj", "{3D8677FC-60D0-4A19-801B-5C66FC835514}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A00C362C-9A45-4DA5-8522-EDCA829472F6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A00C362C-9A45-4DA5-8522-EDCA829472F6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A00C362C-9A45-4DA5-8522-EDCA829472F6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A00C362C-9A45-4DA5-8522-EDCA829472F6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3D8677FC-60D0-4A19-801B-5C66FC835514}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3D8677FC-60D0-4A19-801B-5C66FC835514}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3D8677FC-60D0-4A19-801B-5C66FC835514}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3D8677FC-60D0-4A19-801B-5C66FC835514}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
