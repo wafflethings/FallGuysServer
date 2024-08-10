@@ -141,6 +141,9 @@
       <Reference Include="UnityEngine.UNETModule">
         <HintPath>..\ModLibs\Managed\UnityEngine.UNETModule.dll</HintPath>
       </Reference>
+      <Reference Include="UnityEngine.UnityWebRequestModule">
+        <HintPath>..\ModLibs\Managed\UnityEngine.UnityWebRequestModule.dll</HintPath>
+      </Reference>
     </ItemGroup>
 
 </Project>

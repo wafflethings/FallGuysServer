@@ -28,7 +28,7 @@ public class Plugin : BaseUnityPlugin
             if (methodInfo.Name == nameof(WebSocketConnection.SendRequestAsync) && !methodInfo.IsGenericMethod)
             {
                 Debug.Log($"Patching {methodInfo}");
-                harmony.Patch(methodInfo, null, new HarmonyMethod(AccessTools.Method(typeof(LogSockets), nameof(LogSockets.LogRequest))));
+                harmony.Patch(methodInfo, null, new HarmonyMethod(AccessTools.Method(typeof(LogSockets), nameof(LogSockets.LogMessage))));
             }
         }
     }

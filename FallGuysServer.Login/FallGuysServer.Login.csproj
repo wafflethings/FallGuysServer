@@ -1,0 +1,57 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net8.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+    
+    <ItemGroup>
+      <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+      <PackageReference Include="WebSocketSharp" Version="1.0.3-rc11" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Reference Include="Catapult.ClientSdk">
+        <HintPath>..\Protocol\Catapult.ClientSdk.dll</HintPath>
+      </Reference>
+      <Reference Include="Catapult.Modules.Items.Protocol">
+        <HintPath>..\Protocol\Catapult.Modules.Items.Protocol.dll</HintPath>
+      </Reference>
+      <Reference Include="Catapult.Modules.Store.Protocol">
+        <HintPath>..\Protocol\Catapult.Modules.Store.Protocol.dll</HintPath>
+      </Reference>
+      <Reference Include="Catapult.Protocol">
+        <HintPath>..\Protocol\Catapult.Protocol.dll</HintPath>
+      </Reference>
+      <Reference Include="Catapult.Services.Gateway.Protocol.Client">
+        <HintPath>..\Protocol\Catapult.Services.Gateway.Protocol.Client.dll</HintPath>
+      </Reference>
+      <Reference Include="Catapult.Services.Login.Protocol.Client">
+        <HintPath>..\Protocol\Catapult.Services.Login.Protocol.Client.dll</HintPath>
+      </Reference>
+      <Reference Include="FallGuys.Gateway.Protocol.Client">
+        <HintPath>..\Protocol\FallGuys.Gateway.Protocol.Client.dll</HintPath>
+      </Reference>
+      <Reference Include="FallGuys.GeneratedProtocol">
+        <HintPath>..\Protocol\FallGuys.GeneratedProtocol.dll</HintPath>
+      </Reference>
+      <Reference Include="FallGuys.Lobby.Protocol.Client">
+        <HintPath>..\Protocol\FallGuys.Lobby.Protocol.Client.dll</HintPath>
+      </Reference>
+      <Reference Include="FallGuys.Lobby.Protocol.Common">
+        <HintPath>..\Protocol\FallGuys.Lobby.Protocol.Common.dll</HintPath>
+      </Reference>
+      <Reference Include="FallGuys.Player.Protocol.Client">
+        <HintPath>..\Protocol\FallGuys.Player.Protocol.Client.dll</HintPath>
+      </Reference>
+      <Reference Include="FallGuysServer.GeneratedProtocol">
+        <HintPath>..\Protocol\FallGuysServer.GeneratedProtocol.dll</HintPath>
+      </Reference>
+      <Reference Include="protobuf-net">
+        <HintPath>..\Protocol\protobuf-net.dll</HintPath>
+      </Reference>
+    </ItemGroup>
+
+</Project>
