@@ -1,10 +1,13 @@
 ﻿using System;
 using System.Reflection;
 using BepInEx;
+using BepInEx.Logging;
 using Catapult.Network;
 using Catapult.Network.Gateway;
-using FallGuysServer.ClientDebugger.WebSockets;
+using Catapult.Protocol;
+using Catapult.Services;
 using HarmonyLib;
+using MPG.Utility;
 using TMPro;
 using UnityEngine;
 
@@ -14,20 +17,24 @@ namespace FallGuysServer.ClientDebugger;
 [BepInPlugin(Guid, Name, Version)]
 public class Plugin : BaseUnityPlugin
 {
+    public static ManualLogSource Logger;
     private const string Guid = "wafflethings.fallguysnetdebug";
     private const string Name = "Client Debugger";
     private const string Version = "1.0.0";
-
+    
     private void Awake()
     {
+        Logger = base.Logger;
         Harmony harmony = new(Guid);
         harmony.PatchAll();
+        
+        Logger.LogMessage($"Full calc is {Crc32.Calc("costumes_lower.bottom_none_01")}, not full is {Crc32.Calc("bottom_none_01")}");
 
         foreach (MethodInfo methodInfo in typeof(WebSocketConnection).GetMethods())
         {
             if (methodInfo.Name == nameof(WebSocketConnection.SendRequestAsync) && !methodInfo.IsGenericMethod)
             {
-                Debug.Log($"Patching {methodInfo}");
+                Logger.LogMessage($"Patching {methodInfo}");
                 harmony.Patch(methodInfo, null, new HarmonyMethod(AccessTools.Method(typeof(LogSockets), nameof(LogSockets.LogMessage))));
             }
         }
@@ -42,6 +49,6 @@ public class Plugin : BaseUnityPlugin
     [HarmonyPatch(typeof(CatapultGatewayConnection), nameof(CatapultGatewayConnection.CreateInstance)), HarmonyPostfix]
     private static void CreateInstance(CatapultGatewayConnection.Config config)
     {
-        Debug.Log($"CreateInstance called!! {config?.GatewayServerHost?.Uri}");
+        Logger.LogMessage($"CreateInstance called!! {config?.GatewayServerHost?.Uri}");
     }
 }

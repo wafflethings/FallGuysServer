@@ -4,9 +4,13 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FallGuysServer.ClientDebugg
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FallGuysServer.Client", "FallGuysServer.Client\FallGuysServer.Client.csproj", "{3D8677FC-60D0-4A19-801B-5C66FC835514}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FallGuysServer.Login", "FallGuysServer.Login\FallGuysServer.Login.csproj", "{0626AF86-F4BE-47FB-970C-8A9ACFFBD475}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FallGuysServer.Catapult", "FallGuysServer.Catapult\FallGuysServer.Catapult.csproj", "{0626AF86-F4BE-47FB-970C-8A9ACFFBD475}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FallGuysServer.HeaderToId", "FallGuysServer.HeaderToId\FallGuysServer.HeaderToId.csproj", "{0C68E061-F190-43AF-8C87-C56884B13AF1}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FallGuysServer.MessageIdProtocolGenerator", "FallGuysServer.MessageIdProtocolGenerator\FallGuysServer.MessageIdProtocolGenerator.csproj", "{0C68E061-F190-43AF-8C87-C56884B13AF1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FallGuysServer.ProtoDllEditor", "FallGuysServer.ProtoDllEditor\FallGuysServer.ProtoDllEditor.csproj", "{42C2F830-B3C9-4C3D-A837-DC2C6539830F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FallGuysServer.Gamefuel", "FallGuysServer.Gamefuel\FallGuysServer.Gamefuel.csproj", "{11564ADA-153F-4E55-974E-662D891E120E}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -30,5 +34,13 @@ Global
 		{0C68E061-F190-43AF-8C87-C56884B13AF1}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0C68E061-F190-43AF-8C87-C56884B13AF1}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0C68E061-F190-43AF-8C87-C56884B13AF1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{42C2F830-B3C9-4C3D-A837-DC2C6539830F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{42C2F830-B3C9-4C3D-A837-DC2C6539830F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{42C2F830-B3C9-4C3D-A837-DC2C6539830F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{42C2F830-B3C9-4C3D-A837-DC2C6539830F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{11564ADA-153F-4E55-974E-662D891E120E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{11564ADA-153F-4E55-974E-662D891E120E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{11564ADA-153F-4E55-974E-662D891E120E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{11564ADA-153F-4E55-974E-662D891E120E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

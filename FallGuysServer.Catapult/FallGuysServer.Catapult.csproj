@@ -5,6 +5,7 @@
         <TargetFramework>net8.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
+        <RootNamespace>FallGuysServer.Catapult</RootNamespace>
     </PropertyGroup>
     
     <ItemGroup>
@@ -31,6 +32,9 @@
       <Reference Include="Catapult.Services.Login.Protocol.Client">
         <HintPath>..\Protocol\Catapult.Services.Login.Protocol.Client.dll</HintPath>
       </Reference>
+      <Reference Include="CMS_Runtime">
+        <HintPath>..\Protocol\CMS_Runtime.dll</HintPath>
+      </Reference>
       <Reference Include="FallGuys.Gateway.Protocol.Client">
         <HintPath>..\Protocol\FallGuys.Gateway.Protocol.Client.dll</HintPath>
       </Reference>
@@ -49,8 +53,23 @@
       <Reference Include="FallGuysServer.GeneratedProtocol">
         <HintPath>..\Protocol\FallGuysServer.GeneratedProtocol.dll</HintPath>
       </Reference>
+      <Reference Include="MiniJson_Runtime">
+        <HintPath>..\Protocol\MiniJson_Runtime.dll</HintPath>
+      </Reference>
+      <Reference Include="MT.FGClient">
+        <HintPath>..\Protocol\MT.FGClient.dll</HintPath>
+      </Reference>
+      <Reference Include="ParsingUtils_Runtime">
+        <HintPath>..\Protocol\ParsingUtils_Runtime.dll</HintPath>
+      </Reference>
       <Reference Include="protobuf-net">
         <HintPath>..\Protocol\protobuf-net.dll</HintPath>
+      </Reference>
+      <Reference Include="TheMultiplayerGuys.FGCommon">
+        <HintPath>..\Protocol\TheMultiplayerGuys.FGCommon.dll</HintPath>
+      </Reference>
+      <Reference Include="UnityEngine.CoreModule">
+        <HintPath>..\Protocol\UnityEngine.CoreModule.dll</HintPath>
       </Reference>
     </ItemGroup>
 

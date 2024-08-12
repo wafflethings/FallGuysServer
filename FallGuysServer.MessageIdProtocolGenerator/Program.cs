@@ -3,7 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Emit;
 
-namespace FallGuysServer.HeaderToId;
+namespace FallGuysServer.MessageIdProtocolGenerator;
 
 public class Program
 {

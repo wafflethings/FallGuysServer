@@ -87,6 +87,9 @@
       <Reference Include="TonicTools">
         <HintPath>..\ModLibs\Managed\TonicTools.dll</HintPath>
       </Reference>
+      <Reference Include="UniRx">
+        <HintPath>..\ModLibs\Managed\UniRx.dll</HintPath>
+      </Reference>
       <Reference Include="Unity.InputSystem">
         <HintPath>..\ModLibs\Managed\Unity.InputSystem.dll</HintPath>
       </Reference>

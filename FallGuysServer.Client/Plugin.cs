@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections;
 using BepInEx;
+using Catapult.Network.Gateway.States;
+using Catapult.Network.RemoteServices;
 using FG.Common.CatapultServices;
 using FGClient;
 using FGClient.CatapultServices;
@@ -32,20 +34,20 @@ public class Plugin : BaseUnityPlugin
         {
             yield return __result.Current;
         }
-        
-        Debug.Log($"Current env: {__instance._servicesEnvironment.LoginServer.Address} {__instance._servicesEnvironment.GatewayServer.Address} {__instance._servicesEnvironment.AnalyticsServer.Address}");
-        Debug.Log($"Current ports: {__instance._servicesEnvironment.LoginServer.Port} {__instance._servicesEnvironment.GatewayServer.Port} {__instance._servicesEnvironment.AnalyticsServer.Port}");
-       
+
         ServicesEnvironment env = ScriptableObject.CreateInstance<ServicesEnvironment>();
         env.LoginServer.Address = "127.0.0.1";
         env.LoginServer.Port = 443;
+        env.GatewayServer.Address = "127.0.0.1";
+        env.GatewayServer.Port = 80;
+        env.AnalyticsServer.Address = "127.0.0.1";
+        env.AnalyticsServer.Port = 160;
         __instance._servicesEnvironment = env;
     }
 
     [HarmonyPatch(typeof(ServicesEnvironment.Server), nameof(ServicesEnvironment.Server.ToWebSocketNetworkHost)), HarmonyPrefix]
     private static void MakeWsInsecure(ref bool isSecure)
     {
-        Debug.Log("Made insecure");
         isSecure = false;
     }
 }
