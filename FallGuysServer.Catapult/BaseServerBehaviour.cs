@@ -12,7 +12,9 @@ public abstract class BaseServerBehaviour : WebSocketBehavior
     {
         OperationHeader header = new() { RequestId = replyingTo.GetHeader<OperationHeader>()?.RequestId ?? throw new Exception("Tried to reply to message without OperationHeader."), Type = OperationType.Reply };
         result.AttachHeader(header);
-        Send(result.Serialize());
-        Console.WriteLine($"{GetType().Name} -> CLIENT | Type = {result.GetType()} | Body = {JsonConvert.SerializeObject(result)}");
+        SendMessage(result);
+        Console.WriteLine($"{GetType().Name} -> CLIENT | Type = {result.GetType()}");
     }
+
+    protected void SendMessage(Message message) => Send(message.Serialize());
 }

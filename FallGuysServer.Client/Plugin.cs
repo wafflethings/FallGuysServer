@@ -50,4 +50,10 @@ public class Plugin : BaseUnityPlugin
     {
         isSecure = false;
     }
+
+    [HarmonyPatch(typeof(EasyAntiCheatClientService), nameof(EasyAntiCheatClientService.Update)), HarmonyPostfix]
+    private static void BypassEac(EasyAntiCheatClientService __instance)
+    {
+        __instance.AllowOnlinePlay = true;
+    }
 }

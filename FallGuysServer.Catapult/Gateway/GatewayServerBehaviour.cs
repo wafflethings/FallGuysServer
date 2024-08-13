@@ -1,9 +1,12 @@
-﻿using System.Diagnostics;
+﻿using System.ComponentModel;
+using System.Diagnostics;
 using Catapult.Modules.Items.Protocol.Dtos;
+using Catapult.Modules.Store.Protocol.Commands.Purchase;
 using Catapult.Modules.Store.Protocol.Commands.Retrieve;
 using Catapult.Modules.Store.Protocol.Dtos;
 using Catapult.Protocol;
 using Catapult.Services.Gateway.Protocol.Client;
+using FallGuys.Gateway.Protocol.Client.Matchmaking;
 using FallGuys.Player.Protocol.Client.Achievements;
 using FallGuys.Player.Protocol.Client.Challenges;
 using FallGuys.Player.Protocol.Client.Cosmetics;
@@ -26,9 +29,26 @@ public class GatewayServerBehaviour : BaseServerBehaviour
 {
     private static FallGuysCMSData s_cms = ServerCmsLoader.Load(new Uri("http://localhost:5091/content")).Result;
     
+    private DateTime _lastKeepAlive = DateTime.UtcNow;
+    
     protected override void OnOpen()
     {
         Console.WriteLine("Opened connection.");
+        Task.Run(DisconnectOnKeepAliveLost);
+    }
+
+    private async Task DisconnectOnKeepAliveLost()
+    {
+        TimeSpan interval = TimeSpan.FromMinutes(1); //Catapult.Services.NetworkConfig keepalive interval is 45s - bigger is probably a good idea so its not an instant dc at 45.1s
+        
+        while (true)
+        {
+            await Task.Delay(interval);
+            if (DateTime.UtcNow - _lastKeepAlive > interval)
+            {
+                Context.WebSocket.Close();
+            }
+        }
     }
 
     protected override void OnMessage(MessageEventArgs e)
@@ -36,10 +56,36 @@ public class GatewayServerBehaviour : BaseServerBehaviour
         Message message = e.RawData.Deserialize();
         Console.WriteLine($"CLIENT -> GATEWAY | Type = {message.GetTypeName()}");
 
+        if (message is KeepAliveMessage)
+        {
+            _lastKeepAlive = DateTime.UtcNow;
+            return;
+        }
+        
         if (message is Message<AuthenticationRequest> authRequest)
         {
             AuthenticationResponse response = new("accountId");
             ReplyTo(message, new Result<AuthenticationResponse>(response));
+            return;
+        }
+
+        if (message is Message<CheckSteamDlcAndRefundCommand> checkSteam)
+        {
+            return;
+        }
+        
+        // Matchmaking
+        if (message is Message<JoinMatchmakingCommand> joinMatchmaking)
+        {
+            //MatchFoundResponse response = new("localhost", new(), "127.0.0.1", "12345", string.Empty);
+            //SendMessage(new Message<MatchFoundResponse>(response));
+            return;
+        }
+
+        if (message is Message<CancelMatchmakingCommand> cancelMatchmaking)
+        {
+            MatchmakingCancelled response = new();
+            SendMessage(new Message<MatchmakingCancelled>(response));
             return;
         }
 
@@ -60,7 +106,8 @@ public class GatewayServerBehaviour : BaseServerBehaviour
 
         if (message is Message<GetActiveShowsQuery> getActiveShowsQuery)
         {
-            ActiveShowsDto response = new([s_cms.Shows["main_show"].ToDto()]);
+            ActiveShowsDto response = new([s_cms.Shows["main_show"].ToDto(), s_cms.Shows["squad_show"].ToDto()]);
+            Console.WriteLine($"ActiveShows: {JsonConvert.SerializeObject(response.Shows)}");
             ReplyTo(message, new Result<ActiveShowsDto>(response));
             return;
         }
@@ -74,7 +121,17 @@ public class GatewayServerBehaviour : BaseServerBehaviour
 
         if (message is Message<GetCosmeticsCollectionQuery> getCosmeticsCollectionQuery)
         {
-            CosmeticsCollectionDto response = new([], [], [], [], [], [], [], [], [], [], []);
+            List<LowerCostumePieceDto> bottoms = s_cms.CustomiserCostumesBottom.Select(x => x.Value.ToDto<LowerCostumePieceDto>()).ToList();
+            List<UpperCostumePieceDto> tops = s_cms.CustomiserCostumesTop.Select(x => x.Value.ToDto<UpperCostumePieceDto>()).ToList();
+            List<FaceplateDto> faceplates = s_cms.CustomiserFaceplates.Select(x => x.Value.ToDto<FaceplateDto>()).ToList();
+            List<ColourSchemeDto> colours = s_cms.CustomiserColours.Select(x => x.Value.ToDto<ColourSchemeDto>()).ToList();
+            List<PatternDto> patterns = s_cms.CustomiserPatterns.Select(x => x.Value.ToDto<PatternDto>()).ToList();
+            List<EmoteDto> emotes = s_cms.CustomiserEmotes.Select(x => x.Value.ToDto<EmoteDto>()).ToList();
+            List<PunchlineDto> punchlines = s_cms.CustomiserPunchlines.Select(x => x.Value.ToDto<PunchlineDto>()).ToList();
+            List<MonolithicCostumeDto> monolithics = s_cms.CustomiserCostumesFull.Select(x => x.Value.ToDto<MonolithicCostumeDto>()).ToList();
+            List<NameplateDto> nameplates = s_cms.Nameplates.Select(x => x.Value.ToDto<NameplateDto>()).ToList();
+            List<NicknameDto> nicknames = s_cms.Nicknames.Select(x => x.Value.ToDto<NicknameDto>()).ToList();
+            CosmeticsCollectionDto response = new(bottoms, tops, faceplates, colours, patterns, emotes, punchlines, monolithics, nameplates, nicknames, []);
             ReplyTo(message, new Result<CosmeticsCollectionDto>(response));
             return;
         }
@@ -83,6 +140,7 @@ public class GatewayServerBehaviour : BaseServerBehaviour
         {
             ChallengesDto response = new([], DateTime.MaxValue);
             ReplyTo(message, new Result<ChallengesDto>(response));
+            return;
         }
 
         if (message is Message<GetLoadoutQuery> getLoadoutQuery)
@@ -111,7 +169,7 @@ public class GatewayServerBehaviour : BaseServerBehaviour
 
         if (message is Message<GetPlayerSeasonQuery> getPlayerSeasonQuery)
         {
-            PlayerSeasonDto response = new(null, 0, null);
+            PlayerSeasonDto response = s_cms.Seasons["season_004"].ToDto();
             ReplyTo(message, new Result<PlayerSeasonDto>(response));
             return;
         }
@@ -126,7 +184,9 @@ public class GatewayServerBehaviour : BaseServerBehaviour
 
         if (message is Message<GetStoreQuery> getStoreQuery)
         {
-            StoreDto response = new([]);
+            List<StoreSectionDto> sections = new();
+            Console.WriteLine($"Store query section: {getStoreQuery.Body.StoreId}");  //primary, kudos_top_ups
+            StoreDto response = new(sections);
             ReplyTo(message, new Result<StoreDto>(response));
             return;
         }
@@ -137,8 +197,10 @@ public class GatewayServerBehaviour : BaseServerBehaviour
             ReplyTo(message, new Result<WalletDto>(response));
             return;
         }
-        
-        Trace.TraceWarning($"Gateway received unimplemented: | Type = {message.GetTypeName()} | Data = {JsonConvert.SerializeObject(message)}");
+
+        Console.ForegroundColor = ConsoleColor.Yellow;
+        Console.WriteLine($"Gateway received unimplemented: | Type = {message.GetTypeName()} | Data = {JsonConvert.SerializeObject(message)}");
+        Console.ResetColor();
     }
 
     protected override void OnClose(CloseEventArgs e)

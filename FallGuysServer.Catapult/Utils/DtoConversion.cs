@@ -1,13 +1,20 @@
 ﻿using Catapult.Modules.Items.Protocol.Dtos;
+using Catapult.Modules.Store.Protocol.Dtos;
 using FallGuys.Player.Protocol.Client.Cosmetics;
+using FallGuys.Player.Protocol.Client.Rewards;
+using FallGuys.Player.Protocol.Client.SeasonPasses;
+using FallGuys.Player.Protocol.Client.Seasons;
 using FallGuys.Player.Protocol.Client.ShowSelector;
 using FG.Common.CMS;
+using FGClient;
 using FGClient.Customiser;
 
 namespace FallGuysServer.Catapult.Utils;
 
 public static class DtoConversion
 {
+    // TODO: all dto converters should take the player
+    
     public static TOutput ToDto<TOutput>(this CMSItemDefinition inputItem) where TOutput : class, IOwnedCosmeticDto
     {
         // CustomisationManager.Get[X]WithId(string itemId) Crc32.Calc hashes an id - this id is passed in from Customiser[X]Section.GetItemDto which uses ItemDto.ContentId
@@ -42,5 +49,23 @@ public static class DtoConversion
                 throw new Exception("Input type has no Dto conversion.");
         }
     }
-    public static ShowDto ToDto(this Show show) => new(show.Id, show.OpensAt, show.ClosesAt, show.Id == "main_show", show.Size.MinPlayers, show.Size.MaxPlayers);
+    
+    // if closesat is null (should be to forever) it will instead be set to minvalue, meaning its already closed. gets set to null (as the dto takes a nullable datetime) so it goes forever
+    public static ShowDto ToDto(this Show show) => new(show.Id, show.OpensAt, show.ClosesAt == DateTime.MinValue ? null : show.ClosesAt, 
+        show.Id == "main_show", show.Size.MinPlayers, show.Size.MaxPlayers);
+
+    public static PlayerSeasonDto ToDto(this Season season)
+    {
+        int index = 0;
+        List<SeasonFameTierDto?> tiers = new();
+        foreach (SeasonFameTier tier in season.FameTiers)
+        {
+            tiers.Add(tier.ToDto(index++, season));
+        }
+        return new PlayerSeasonDto(new SeasonHistoryDto(season.Id, 0, tiers, []), 0, []);
+    }
+
+    public static SeasonFameTierDto ToDto(this SeasonFameTier tier, int index, Season season) => new(index, tier.UnlocksAt, false, tier.Reward.Id, true, tier.Reward.ToDto(season));
+
+    public static List<SeasonFameTierRewardDto> ToDto(this Reward reward, Season season) => [new(reward.Id, season.Id)];
 }

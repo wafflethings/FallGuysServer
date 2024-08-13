@@ -14,9 +14,9 @@ public class Program
     
     private static void Main(string[] args)
     {
-        if (args.Length < 2 || !File.Exists(args[0]) || !Directory.Exists(args[1]))
+        if (args.Length < 1 || !File.Exists(args[0]) || !Directory.Exists(args[1]))
         {
-            Console.Error.WriteLine("Make sure that arg1 is a file that exists and arg2 is a folder.");
+            Console.Error.WriteLine("Make sure that arg1 is a file that exists and arg2 is a folder\"");
             Environment.Exit(0);
         }
 
@@ -59,10 +59,10 @@ public class Program
 
         string usingContent = string.Empty;
         List<string> namespacesImported = new();
-        string[] assemblies = Directory.GetFiles(args[1], "*.dll");
+        List<string> assemblies = Directory.GetFiles(args[1], "*.dll").ToList();
         PathAssemblyResolver resolver = new(assemblies);
         using MetadataLoadContext context = new(resolver);
-        List<MetadataReference> assemblyReferences = new();
+        List<MetadataReference> assemblyReferences = [];
 
         foreach (string assemblyPath in assemblies)
         {

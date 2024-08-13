@@ -26,9 +26,9 @@ public class LoginServerBehaviour : BaseServerBehaviour
 
         if (message is Message<LoginRequest> loginRequest)
         {
-            SessionTokenResponse response = new("sessionToken", "accountId", ["User"], "http://localhost:5091/content", "abc6a8d2104a1ae053668798e1e2119e211fdcc0", "125", "0", new Dictionary<string, string>());
+            SessionTokenResponse response = new("sessionToken", "accountId", ["User"], "http://localhost:5091/content", "test1", "130", "0", new Dictionary<string, string>());
             Result<SessionTokenResponse> result = new(response);
-            if (loginRequest.Body.ContentETag != "125")
+            if (loginRequest.Body.ContentETag != "130")
             {
                 result.Error = new ErrorDescription()
                 {

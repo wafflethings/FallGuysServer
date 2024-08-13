@@ -18,6 +18,9 @@
       <Reference Include="0Harmony">
         <HintPath>..\ModLibs\BepInEx\0Harmony.dll</HintPath>
       </Reference>
+      <Reference Include="Assembly-CSharp">
+        <HintPath>..\ModLibs\Managed\Assembly-CSharp.dll</HintPath>
+      </Reference>
       <Reference Include="BepInEx">
         <HintPath>..\ModLibs\BepInEx\BepInEx.dll</HintPath>
       </Reference>

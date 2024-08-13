@@ -6,6 +6,8 @@ namespace FallGuysServer.ProtoDllEditor;
 
 public class Program
 {
+    private static string[] s_excludeTypes = ["Message`1"];
+    
     private static void Main(string[] args)
     {
         if (args.Length < 2 || !Directory.Exists(args[0]) || !Directory.Exists(args[1]))
@@ -16,10 +18,19 @@ public class Program
 
         DefaultAssemblyResolver resolver = new();
         resolver.AddSearchDirectory(args[0]);
+        
+        AssemblyDefinition systemAssembly = AssemblyDefinition.ReadAssembly(Path.Combine(args[0], "mscorlib.dll"), new ReaderParameters { AssemblyResolver = resolver });
+        TypeDefinition objectType = systemAssembly.MainModule.Types.FirstOrDefault(x => x.Name == nameof(Object)) ?? throw new Exception("Couldn't find object");
+        
         MethodAttributes constructorAttributes = MethodAttributes.Public | MethodAttributes.HideBySig | MethodAttributes.SpecialName | MethodAttributes.RTSpecialName; // no idea but ctors have it in ilspy
         
         foreach (string assemblyPath in Directory.GetFiles(args[0], "*.dll"))
         {
+            if (assemblyPath.EndsWith("mscorlib.dll"))
+            {
+                continue;
+            }
+            
             bool editedAssembly = false;
             AssemblyDefinition assembly;
             
@@ -37,6 +48,18 @@ public class Program
             {
                 if (type.CustomAttributes.FirstOrDefault(attr => attr.AttributeType.FullName == typeof(ProtoContractAttribute).FullName) == null)
                 {
+                    continue;
+                }
+
+                if (type.IsEnum)
+                {
+                    Console.WriteLine($"Type {type} is enum - skipping!");
+                    continue;
+                }
+
+                if (s_excludeTypes.Contains(type.Name))
+                {
+                    Console.WriteLine($"Skipped type from exclusion: {type.Name}");
                     continue;
                 }
                 
@@ -59,9 +82,10 @@ public class Program
                     protoMembers.Add(tag.Value, member);
                 }
 
-                if (protoMembers.Count == 0)
+                bool hasZeroMembers = protoMembers.Count == 0;
+                if (hasZeroMembers && type.Methods.Any(method => method.Name == ".ctor"))
                 {
-                    //empty ctor? 
+                    Console.WriteLine($"Skipped {type.Name} - empty and ctor exists!");
                     continue;
                 }
                 
@@ -96,6 +120,14 @@ public class Program
                     constructor.Body.Instructions.Add(Instruction.Create(OpCodes.Ldarg_S, param)); // loads param
                     constructor.Body.Instructions.Add(setValueInstruction);
                 }
+
+                if (hasZeroMembers)
+                {
+                    constructor.Body.Instructions.Add(Instruction.Create(OpCodes.Ldarg_0));
+                    MethodDefinition objectCtor = type.Module.ImportReference(objectType).Resolve().Methods.FirstOrDefault(method => method.Name == ".ctor") ?? throw new Exception("Didn't find object .ctor");
+                    constructor.Body.Instructions.Add(Instruction.Create(OpCodes.Call, type.Module.ImportReference(objectCtor)));
+                }
+                
                 constructor.Body.Instructions.Add(Instruction.Create(OpCodes.Ret));
                 type.Methods.Add(constructor);
                 Console.WriteLine($"Added ctor {constructor} to type {type.Name}");
