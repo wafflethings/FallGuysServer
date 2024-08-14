@@ -1,4 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
 using System.Reflection;
 using BepInEx;
 using BepInEx.Logging;
@@ -6,6 +9,9 @@ using Catapult.Network;
 using Catapult.Network.Gateway;
 using Catapult.Protocol;
 using Catapult.Services;
+using FallGuys.Player.Protocol.Client.Cosmetics;
+using FallGuys.Player.Protocol.Client.ShowSelector;
+using FGClient;
 using HarmonyLib;
 using MPG.Utility;
 using TMPro;
@@ -50,5 +56,11 @@ public class Plugin : BaseUnityPlugin
     private static void CreateInstance(CatapultGatewayConnection.Config config)
     {
         Logger.LogMessage($"CreateInstance called!! {config?.GatewayServerHost?.Uri}");
+    }
+    
+    [HarmonyPatch(typeof(ShowsManager), nameof(ShowsManager.UpdateShows)), HarmonyPostfix]
+    private static void LogShows(List<ShowDto> showsDto)
+    {
+        Logger.LogMessage($"Shows {string.Join(",", showsDto.Select(s => s.ShowId))}");
     }
 }

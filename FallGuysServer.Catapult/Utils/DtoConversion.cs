@@ -5,6 +5,7 @@ using FallGuys.Player.Protocol.Client.Rewards;
 using FallGuys.Player.Protocol.Client.SeasonPasses;
 using FallGuys.Player.Protocol.Client.Seasons;
 using FallGuys.Player.Protocol.Client.ShowSelector;
+using FallGuysServer.Catapult.Cms.DataTypes;
 using FG.Common.CMS;
 using FGClient;
 using FGClient.Customiser;
@@ -14,36 +15,38 @@ namespace FallGuysServer.Catapult.Utils;
 public static class DtoConversion
 {
     // TODO: all dto converters should take the player
+
+    // CustomisationManager.Get[X]WithId(string itemId) Crc32.Calc hashes an id - this id is passed in from Customiser[X]Section.GetItemDto which uses ItemDto.ContentId
+    // for example 475227608 is the crc32 for NoneBottomOption - i logged both the id including group and the one not including it, and the one not including was the same.
+    // therefore, contentId is the short id, so i can assume id is the long id.
+    public static ItemDto ToDto(this CMSItemDefinition inputItem) => new(inputItem.FullItemId, inputItem.Id, inputItem.GroupId, 1);
     
-    public static TOutput ToDto<TOutput>(this CMSItemDefinition inputItem) where TOutput : class, IOwnedCosmeticDto
+    #warning This needs to be deleted - as it returns OWNED cosmetics, it should be fetched from the player's inventory.
+    public static TOutput ToDto<TOutput>(this ItemDto item) where TOutput : class, IOwnedCosmeticDto
     {
-        // CustomisationManager.Get[X]WithId(string itemId) Crc32.Calc hashes an id - this id is passed in from Customiser[X]Section.GetItemDto which uses ItemDto.ContentId
-        // for example 475227608 is the crc32 for NoneBottomOption - i logged both the id including group and the one not including it, and the one not including was the same.
-        // therefore, contentId is the short id, so i can assume id is the long id.
-        ItemDto item = new(inputItem.FullItemId, inputItem.Id, inputItem.GroupId, 1);
-        Exception wrongType = new($"Incorrect output type for {inputItem.GetType()}.ToDto()");
+        Exception wrongType = new();
         
-        switch (inputItem)
+        switch (item.ContentType)
         {
-            case CustomiserColour:
+            case "costumes_colour_schemes":
                 return new ColourSchemeDto(item, DateTime.MinValue, false) as TOutput ?? throw wrongType;
-            case CustomiserCostumeBottom:
+            case "costumes_lower":
                 return new LowerCostumePieceDto(item, DateTime.MinValue, false) as TOutput ?? throw wrongType;
-            case CustomiserCostumeFull:
+            case "costumes_monolithic":
                 return new MonolithicCostumeDto(item, DateTime.MinValue, false) as TOutput ?? throw wrongType;
-            case CustomiserCostumeTop:
+            case "costumes_upper":
                 return new UpperCostumePieceDto(item, DateTime.MinValue, false) as TOutput ?? throw wrongType;
-            case CustomiserEmote:
+            case "cosmetics_emotes":
                 return new EmoteDto(item, DateTime.MinValue, false) as TOutput ?? throw wrongType;
-            case CustomiserFaceplates:
+            case "costumes_faceplates":
                 return new FaceplateDto(item, DateTime.MinValue, false) as TOutput ?? throw wrongType;
-            case CustomiserPattern:
+            case "costumes_patterns":
                 return new PatternDto(item, DateTime.MinValue, false) as TOutput ?? throw wrongType;
-            case CustomiserPunchlines:
+            case "cosmetics_punchlines":
                 return new PunchlineDto(item, DateTime.MinValue, false) as TOutput ?? throw wrongType;
-            case Nameplate:
+            case "cosmetics_nameplates":
                 return new NameplateDto(item, DateTime.MinValue, 0, false) as TOutput ?? throw wrongType; // i have ZERO FUCKING IDEA what trackedvalue does. its unused
-            case Nickname:
+            case "cosmetics_nicknames":
                 return new NicknameDto(item, DateTime.MinValue, false) as TOutput ?? throw wrongType;
             default:
                 throw new Exception("Input type has no Dto conversion.");
@@ -51,8 +54,7 @@ public static class DtoConversion
     }
     
     // if closesat is null (should be to forever) it will instead be set to minvalue, meaning its already closed. gets set to null (as the dto takes a nullable datetime) so it goes forever
-    public static ShowDto ToDto(this Show show) => new(show.Id, show.OpensAt, show.ClosesAt == DateTime.MinValue ? null : show.ClosesAt, 
-        show.Id == "main_show", show.Size.MinPlayers, show.Size.MaxPlayers);
+    public static ShowDto ToDto(this Show show) => new(show.Id, show.OpensAt, show.ClosesAt == DateTime.MinValue ? null : show.ClosesAt, show.Id == "main_show", show.Size.MinPlayers, show.Size.MaxPlayers);
 
     public static PlayerSeasonDto ToDto(this Season season)
     {

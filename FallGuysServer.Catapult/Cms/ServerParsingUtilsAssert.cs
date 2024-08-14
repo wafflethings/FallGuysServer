@@ -6,7 +6,11 @@ public class ServerParsingUtilsAssert : IAsserts
 {
     public void IsTrue(bool condition, string message)
     {
-
+        if (condition)
+        {
+            return;
+        }
+        Console.Error.WriteLine($"Failed assert: {message}");
     }
 
     public void Fail(string message)
