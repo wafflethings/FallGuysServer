@@ -14,6 +14,7 @@ namespace FallGuysServer.Catapult.Login;
 
 public class LoginServerBehaviour : BaseServerBehaviour
 {
+    public string CurrentContentEtag = "1234";
     protected override void OnOpen()
     {
         Console.WriteLine("Opened connection.");
@@ -26,9 +27,9 @@ public class LoginServerBehaviour : BaseServerBehaviour
 
         if (message is Message<LoginRequest> loginRequest)
         {
-            SessionTokenResponse response = new("sessionToken", "accountId", ["User"], "http://localhost:5091/content", "test1", "132", "0", new Dictionary<string, string>());
+            SessionTokenResponse response = new("sessionToken", "accountId", ["User"], "http://localhost:5091/content", "test1", CurrentContentEtag, "0", new Dictionary<string, string>());
             Result<SessionTokenResponse> result = new(response);
-            if (loginRequest.Body.ContentETag != "132")
+            if (loginRequest.Body.ContentETag != CurrentContentEtag)
             {
                 result.Error = new ErrorDescription()
                 {

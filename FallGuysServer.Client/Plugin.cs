@@ -3,6 +3,7 @@ using System.Collections;
 using BepInEx;
 using Catapult.Network.Gateway.States;
 using Catapult.Network.RemoteServices;
+using FG.Common;
 using FG.Common.CatapultServices;
 using FGClient;
 using FGClient.CatapultServices;
@@ -51,9 +52,10 @@ public class Plugin : BaseUnityPlugin
         isSecure = false;
     }
 
-    [HarmonyPatch(typeof(EasyAntiCheatClientService), nameof(EasyAntiCheatClientService.Update)), HarmonyPostfix]
-    private static void BypassEac(EasyAntiCheatClientService __instance)
+    [HarmonyPatch(typeof(PlatformServicesInitialiser), nameof(PlatformServicesInitialiser.GetAntiCheatService)), HarmonyPrefix]
+    private static bool BypassEac(ref IAntiCheatClientService __result)
     {
-        __instance.AllowOnlinePlay = true;
+        __result = new DefaultAntiCheatClientService();
+        return false;
     }
 }

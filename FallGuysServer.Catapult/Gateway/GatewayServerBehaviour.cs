@@ -28,7 +28,7 @@ namespace FallGuysServer.Catapult.Gateway;
 
 public class GatewayServerBehaviour : BaseServerBehaviour
 {
-    private static FullCmsData s_cms = ServerCmsLoader.Load(new Uri("http://localhost:5091/content")).Result;
+    private static FullCmsData s_cms = ServerCmsLoader.Load(new Uri("http://localhost:5091/content")).Result ?? throw new Exception("CMS load failed!");
     
     private DateTime _lastKeepAlive = DateTime.UtcNow;
 
@@ -72,6 +72,8 @@ public class GatewayServerBehaviour : BaseServerBehaviour
         Message message = e.RawData.Deserialize();
         Console.WriteLine($"CLIENT -> GATEWAY | Type = {message.GetTypeName()}");
 
+        Console.WriteLine(JsonConvert.SerializeObject(message));
+        
         if (message is KeepAliveMessage)
         {
             _lastKeepAlive = DateTime.UtcNow;
@@ -93,8 +95,8 @@ public class GatewayServerBehaviour : BaseServerBehaviour
         // Matchmaking
         if (message is Message<JoinMatchmakingCommand> joinMatchmaking)
         {
-            //MatchFoundResponse response = new("localhost", new(), "127.0.0.1", "12345", string.Empty);
-            //SendMessage(new Message<MatchFoundResponse>(response));
+            MatchFoundResponse response = new("localhost", new(), "127.0.0.1", "15099", string.Empty);
+            SendMessage(new Message<MatchFoundResponse>(response));
             return;
         }
 
@@ -126,7 +128,7 @@ public class GatewayServerBehaviour : BaseServerBehaviour
 
             List<ItemPaymentLineDto> lines = new();
             foreach (ItemPaymentLine line in payment.Lines)
-            {
+            { 
                 string[] splitLine = line.ItemId.Split('.'); // e.g. currencies.crowns
                 string type = splitLine[0]; // e.g. currencies
                 string id = splitLine[1]; // e.g. crowns

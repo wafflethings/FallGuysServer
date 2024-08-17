@@ -1,0 +1,159 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>netstandard2.1</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <LangVersion>12</LangVersion>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+      <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    </PropertyGroup>
+
+    <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+      <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <Reference Include="0Harmony">
+        <HintPath>..\ModLibs\BepInEx\0Harmony.dll</HintPath>
+      </Reference>
+      <Reference Include="Assembly-CSharp">
+        <HintPath>..\ModLibs\Managed\Assembly-CSharp.dll</HintPath>
+      </Reference>
+      <Reference Include="BepInEx">
+        <HintPath>..\ModLibs\BepInEx\BepInEx.dll</HintPath>
+      </Reference>
+      <Reference Include="Catapult.ClientSdk">
+        <HintPath>..\ModLibs\Managed\Catapult.ClientSdk.dll</HintPath>
+      </Reference>
+      <Reference Include="Catapult.Modules.Items.Protocol">
+        <HintPath>..\ModLibs\Managed\Catapult.Modules.Items.Protocol.dll</HintPath>
+      </Reference>
+      <Reference Include="Catapult.Modules.Store.Protocol">
+        <HintPath>..\ModLibs\Managed\Catapult.Modules.Store.Protocol.dll</HintPath>
+      </Reference>
+      <Reference Include="Catapult.Protocol">
+        <HintPath>..\ModLibs\Managed\Catapult.Protocol.dll</HintPath>
+      </Reference>
+      <Reference Include="Catapult.Services.Gateway.Protocol.Client">
+        <HintPath>..\ModLibs\Managed\Catapult.Services.Gateway.Protocol.Client.dll</HintPath>
+      </Reference>
+      <Reference Include="Catapult.Services.Login.Protocol.Client">
+        <HintPath>..\ModLibs\Managed\Catapult.Services.Login.Protocol.Client.dll</HintPath>
+      </Reference>
+      <Reference Include="CMS_Runtime">
+        <HintPath>..\ModLibs\Managed\CMS_Runtime.dll</HintPath>
+      </Reference>
+      <Reference Include="com.unity.multiplayer-hlapi.Runtime">
+        <HintPath>..\ModLibs\Managed\com.unity.multiplayer-hlapi.Runtime.dll</HintPath>
+      </Reference>
+      <Reference Include="DOTween">
+        <HintPath>..\ModLibs\Managed\DOTween.dll</HintPath>
+      </Reference>
+      <Reference Include="FallGuys.Gateway.Protocol.Client">
+        <HintPath>..\ModLibs\Managed\FallGuys.Gateway.Protocol.Client.dll</HintPath>
+      </Reference>
+      <Reference Include="FallGuys.GeneratedProtocol">
+        <HintPath>..\ModLibs\Managed\FallGuys.GeneratedProtocol.dll</HintPath>
+      </Reference>
+      <Reference Include="FallGuys.Lobby.Protocol.Client">
+        <HintPath>..\ModLibs\Managed\FallGuys.Lobby.Protocol.Client.dll</HintPath>
+      </Reference>
+      <Reference Include="FallGuys.Lobby.Protocol.Common">
+        <HintPath>..\ModLibs\Managed\FallGuys.Lobby.Protocol.Common.dll</HintPath>
+      </Reference>
+      <Reference Include="FallGuys.Player.Protocol.Client">
+        <HintPath>..\ModLibs\Managed\FallGuys.Player.Protocol.Client.dll</HintPath>
+      </Reference>
+      <Reference Include="Mediatonic.Automation.Core">
+        <HintPath>..\ModLibs\Managed\Mediatonic.Automation.Core.dll</HintPath>
+      </Reference>
+      <Reference Include="Mediatonic.Automation.FallGuys">
+        <HintPath>..\ModLibs\Managed\Mediatonic.Automation.FallGuys.dll</HintPath>
+      </Reference>
+      <Reference Include="MT.FGClient">
+        <HintPath>..\ModLibs\Managed\MT.FGClient.dll</HintPath>
+      </Reference>
+      <Reference Include="mvvmbindings">
+        <HintPath>..\ModLibs\Managed\mvvmbindings.dll</HintPath>
+      </Reference>
+      <Reference Include="Newtonsoft.Json">
+        <HintPath>..\ModLibs\Managed\Newtonsoft.Json.dll</HintPath>
+      </Reference>
+      <Reference Include="ParsingUtils_Runtime">
+        <HintPath>..\ModLibs\Managed\ParsingUtils_Runtime.dll</HintPath>
+      </Reference>
+      <Reference Include="protobuf-net">
+        <HintPath>..\ModLibs\Managed\protobuf-net.dll</HintPath>
+      </Reference>
+      <Reference Include="TheMultiplayerGuys.FGCommon">
+        <HintPath>..\ModLibs\Managed\TheMultiplayerGuys.FGCommon.dll</HintPath>
+      </Reference>
+      <Reference Include="TheMultiplayerGuys.Utility">
+        <HintPath>..\ModLibs\Managed\TheMultiplayerGuys.Utility.dll</HintPath>
+      </Reference>
+      <Reference Include="TonicTools">
+        <HintPath>..\ModLibs\Managed\TonicTools.dll</HintPath>
+      </Reference>
+      <Reference Include="UniRx">
+        <HintPath>..\ModLibs\Managed\UniRx.dll</HintPath>
+      </Reference>
+      <Reference Include="Unity.InputSystem">
+        <HintPath>..\ModLibs\Managed\Unity.InputSystem.dll</HintPath>
+      </Reference>
+      <Reference Include="Unity.TextMeshPro">
+        <HintPath>..\ModLibs\Managed\Unity.TextMeshPro.dll</HintPath>
+      </Reference>
+      <Reference Include="UnityEngine">
+        <HintPath>..\ModLibs\Managed\UnityEngine.dll</HintPath>
+      </Reference>
+      <Reference Include="UnityEngine.AIModule">
+        <HintPath>..\ModLibs\Managed\UnityEngine.AIModule.dll</HintPath>
+      </Reference>
+      <Reference Include="UnityEngine.AnimationModule">
+        <HintPath>..\ModLibs\Managed\UnityEngine.AnimationModule.dll</HintPath>
+      </Reference>
+      <Reference Include="UnityEngine.AssetBundleModule">
+        <HintPath>..\ModLibs\Managed\UnityEngine.AssetBundleModule.dll</HintPath>
+      </Reference>
+      <Reference Include="UnityEngine.AudioModule">
+        <HintPath>..\ModLibs\Managed\UnityEngine.AudioModule.dll</HintPath>
+      </Reference>
+      <Reference Include="UnityEngine.CoreModule">
+        <HintPath>..\ModLibs\Managed\UnityEngine.CoreModule.dll</HintPath>
+      </Reference>
+      <Reference Include="UnityEngine.IMGUIModule">
+        <HintPath>..\ModLibs\Managed\UnityEngine.IMGUIModule.dll</HintPath>
+      </Reference>
+      <Reference Include="UnityEngine.InputLegacyModule">
+        <HintPath>..\ModLibs\Managed\UnityEngine.InputLegacyModule.dll</HintPath>
+      </Reference>
+      <Reference Include="UnityEngine.InputModule">
+        <HintPath>..\ModLibs\Managed\UnityEngine.InputModule.dll</HintPath>
+      </Reference>
+      <Reference Include="UnityEngine.Physics2DModule">
+        <HintPath>..\ModLibs\Managed\UnityEngine.Physics2DModule.dll</HintPath>
+      </Reference>
+      <Reference Include="UnityEngine.PhysicsModule">
+        <HintPath>..\ModLibs\Managed\UnityEngine.PhysicsModule.dll</HintPath>
+      </Reference>
+      <Reference Include="UnityEngine.TextRenderingModule">
+        <HintPath>..\ModLibs\Managed\UnityEngine.TextRenderingModule.dll</HintPath>
+      </Reference>
+      <Reference Include="UnityEngine.UI">
+        <HintPath>..\ModLibs\Managed\UnityEngine.UI.dll</HintPath>
+      </Reference>
+      <Reference Include="UnityEngine.UIModule">
+        <HintPath>..\ModLibs\Managed\UnityEngine.UIModule.dll</HintPath>
+      </Reference>
+      <Reference Include="UnityEngine.UNETModule">
+        <HintPath>..\ModLibs\Managed\UnityEngine.UNETModule.dll</HintPath>
+      </Reference>
+      <Reference Include="UnityEngine.UnityWebRequestModule">
+        <HintPath>..\ModLibs\Managed\UnityEngine.UnityWebRequestModule.dll</HintPath>
+      </Reference>
+    </ItemGroup>
+
+</Project>

@@ -1,1 +1,1 @@
-NStrip Managed -o -p -cg
+NStrip Managed -o -p -cg --cg-exclude-events
