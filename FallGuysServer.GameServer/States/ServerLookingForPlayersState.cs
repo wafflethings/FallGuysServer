@@ -24,6 +24,9 @@ public class ServerLookingForPlayersState : ServerGameState
 
     public override void Initialise()
     {
+        ServerNetworkMessageProcessor.ClientConnected += OnClientConnected;
+        ServerNetworkMessageProcessor.Disconnection += OnDisconnection;
+        NetworkGameData.currentGameOptions_ = NetworkGameOptions.CreateDefault();
     }
 
     private void OnClientConnected(GameConnection from, GameMessageClientConnectClient message)
