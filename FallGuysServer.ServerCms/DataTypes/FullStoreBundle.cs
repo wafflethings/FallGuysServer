@@ -1,8 +1,7 @@
-﻿using Catapult.Modules.Store.Protocol.Commands.Purchase;
-using FG.Common.CMS;
+﻿using FG.Common.CMS;
 using Mediatonic.Tools.ParsingUtils;
 
-namespace FallGuysServer.Catapult.Cms.DataTypes;
+namespace FallGuysServer.ServerCms.DataTypes;
 
 [CMSGroup("store_bundles")]
 public class FullStoreBundle : CMSDataGroup

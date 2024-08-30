@@ -1,7 +1,5 @@
-﻿using Catapult.Modules.Store.Protocol.Commands.Purchase;
-using Catapult.Modules.Store.Protocol.Dtos;
-using FallGuysServer.Catapult.Cms;
-using FallGuysServer.Catapult.Cms.DataTypes;
+﻿using Catapult.Modules.Store.Protocol.Dtos;
+using FallGuysServer.ServerCms.DataTypes;
 using FG.Common.CMS;
 
 namespace FallGuysServer.Catapult.Utils;

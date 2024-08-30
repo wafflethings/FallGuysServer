@@ -1,6 +1,6 @@
 ﻿using Mediatonic.Tools.ParsingUtils;
 
-namespace FallGuysServer.Catapult.Cms;
+namespace FallGuysServer.ServerCms;
 
 public class ServerParsingUtilsAssert : IAsserts
 {

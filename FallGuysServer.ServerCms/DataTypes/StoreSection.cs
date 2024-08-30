@@ -1,6 +1,6 @@
 ﻿using Mediatonic.Tools.ParsingUtils;
 
-namespace FallGuysServer.Catapult.Cms.DataTypes;
+namespace FallGuysServer.ServerCms.DataTypes;
 
 [CMSGroup("store_sections")]
 public class StoreSection : CMSDataGroup

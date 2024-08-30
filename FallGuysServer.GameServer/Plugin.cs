@@ -7,6 +7,7 @@ using HarmonyLib;
 using Newtonsoft.Json.Utilities;
 using UnityEngine;
 
+//TODO dont always send updates to client, register them on the server and use that info to send later e.g. on a tickrate
 namespace FallGuysServer.GameServer;
 
 [HarmonyPatch]
@@ -28,7 +29,7 @@ public class Plugin : BaseUnityPlugin
 
         if (!ConfigureNetworkSettings())
         {
-            return;
+            Application.Quit();
         }
     }
 
@@ -54,10 +55,8 @@ public class Plugin : BaseUnityPlugin
         QualitySettings.SetQualityLevel(QualitySettings.names.IndexOf(settingName => settingName == "Low"));
     }
 
-    [HarmonyPatch(typeof(ClientGameStateView), "get_" + nameof(ClientGameStateView.IsGameServer)), HarmonyPrefix]
-    private static bool SetIsGameServer(ref bool __result)
-    {
-        __result = true;
-        return false; //todo replace this, implement servergamestateview
-    }
+    [HarmonyPatch(typeof(NetMotorTasksSnapshot), nameof(NetMotorTasksSnapshot.FromMotorAgent)), 
+     HarmonyPatch(typeof(NetMotorAgentStateSnapshot), nameof(NetMotorAgentStateSnapshot.FromMotorAgent)),
+    HarmonyPostfix]
+    private static void ChangeTasks(ref SnapshotChange __result) => __result = SnapshotChange.Important;
 }

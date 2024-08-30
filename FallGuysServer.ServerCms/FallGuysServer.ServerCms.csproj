@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <TargetFramework>netstandard2.1</TargetFramework>
+        <LangVersion>12</LangVersion>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <Reference Include="CMS_Runtime">
+        <HintPath>..\Protocol\CMS_Runtime.dll</HintPath>
+      </Reference>
+      <Reference Include="MT.FGClient">
+        <HintPath>..\Protocol\MT.FGClient.dll</HintPath>
+      </Reference>
+      <Reference Include="ParsingUtils_Runtime">
+        <HintPath>..\Protocol\ParsingUtils_Runtime.dll</HintPath>
+      </Reference>
+      <Reference Include="TheMultiplayerGuys.FGCommon">
+        <HintPath>..\Protocol\TheMultiplayerGuys.FGCommon.dll</HintPath>
+      </Reference>
+      <Reference Include="UnityEngine.CoreModule">
+        <HintPath>..\ModLibs\Managed\UnityEngine.CoreModule.dll</HintPath>
+      </Reference>
+    </ItemGroup>
+
+</Project>

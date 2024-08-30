@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace FallGuysServer.Catapult.Cms;
+namespace FallGuysServer.ServerCms;
 
 public class ServerLogHandler : ILogHandler
 {

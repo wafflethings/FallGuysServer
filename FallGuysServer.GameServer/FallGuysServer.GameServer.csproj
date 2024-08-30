@@ -9,6 +9,7 @@
 
     <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
       <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+      <DebugType>Full</DebugType> <!-- Makes it use the old PDB format for usage with pdb2mdb -->
     </PropertyGroup>
 
     <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
@@ -154,6 +155,10 @@
       <Reference Include="UnityEngine.UnityWebRequestModule">
         <HintPath>..\ModLibs\Managed\UnityEngine.UnityWebRequestModule.dll</HintPath>
       </Reference>
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\FallGuysServer.ServerCms\FallGuysServer.ServerCms.csproj" />
     </ItemGroup>
 
 </Project>

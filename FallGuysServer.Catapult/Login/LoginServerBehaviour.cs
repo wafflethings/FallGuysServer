@@ -1,14 +1,9 @@
-﻿using System.Runtime.CompilerServices;
-using Catapult.Protocol;
-using Catapult.Protocol.Headers;
+﻿using Catapult.Protocol;
 using Catapult.Protocol.Internal;
-using Catapult.Services.Gateway.Protocol.Client;
 using Catapult.Services.Login.Protocol.Client.Requests;
 using Catapult.Services.Login.Protocol.Client.Responses;
 using FallGuysServer.Catapult.Utils;
-using Newtonsoft.Json;
 using WebSocketSharp;
-using WebSocketSharp.Server;
 
 namespace FallGuysServer.Catapult.Login;
 
@@ -27,7 +22,7 @@ public class LoginServerBehaviour : BaseServerBehaviour
 
         if (message is Message<LoginRequest> loginRequest)
         {
-            SessionTokenResponse response = new("sessionToken", "accountId", ["User"], "http://localhost:5091/content", "test1", CurrentContentEtag, "0", new Dictionary<string, string>());
+            SessionTokenResponse response = new("sessionToken" + loginRequest.Body.IdentityToken, "accountId" + loginRequest.Body.IdentityToken, ["User"], "http://192.168.1.9:5091/content", "test1", CurrentContentEtag, "0", new Dictionary<string, string>());
             Result<SessionTokenResponse> result = new(response);
             if (loginRequest.Body.ContentETag != CurrentContentEtag)
             {

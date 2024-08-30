@@ -1,37 +1,63 @@
-﻿using FG.Common;
+﻿using System.Collections;
+using FallGuysServer.GameServer.MpgObjectSpawning;
+using FallGuysServer.GameServer.States;
+using FallGuysServer.ServerCms;
+using FG.Common;
+using FG.Common.CMS;
 using FG.Common.Definition;
 using FGClient;
 using HarmonyLib;
 using MPG.Utility;
+using UniRx;
+using UnityEngine;
 
 namespace FallGuysServer.GameServer;
 
 [HarmonyPatch]
 public class GlobalGameStateServer : Singleton<GlobalGameStateServer>
 {
+    public Dictionary<GameConnection, string> ConnectionToAccountId = new();
+    public Dictionary<GameConnection, FG_NetworkID> ActiveConnections = new();
+    public Dictionary<FG_NetworkID, MPGNetObject> PlayerCharacterObjects = new();
+    private bool _serverStarted;
     private float _logNetworkMetricsInterval = 15f;
-    
     private GameStateMachine _gameStateMachine;
     private FG_NetworkManager? _networkManager;
     private MPGNetObjectManager _netObjectManager;
-    private CommonConfig? _config;
 
+    public CommonConfig Config { get; private set; }
     public ServerGameStateView GameStateView { get; } = new();
     public FG_NetworkManager? NetworkManager => _networkManager;
     public MPGNetObjectManager NetObjectManager => _netObjectManager;
     
     public void PreStart(CommonConfig config, EpisodesSO episodes, ShowsSO shows)
     {
-        _config = config;
+        StartCoroutine(PreStartRoutine(config, episodes, shows));
+    }
+
+    private IEnumerator PreStartRoutine(CommonConfig config, EpisodesSO episodes, ShowsSO shows)
+    {
+        Config = config;
         _gameStateMachine = new();
         
+        NetworkPrefabUtils.FillHashDict(config.networkedObjectPrefabs);
         _netObjectManager = new MPGNetObjectManager(MPGNetObjectManager.NetworkMode.StandaloneServer);
         _netObjectManager.AssignTransformSenders(null, null);
         _netObjectManager.SetNetworkedObjectPrefabs(config.networkedObjectPrefabs);
         _netObjectManager._networkedObjectMaterials = config.materials;
+
+        yield return StartCoroutine(DownloadCms());
         
         InvokeRepeatingRealtime(LogNetworkMetrics, _logNetworkMetricsInterval, _logNetworkMetricsInterval);
         StartServer();
+    }
+
+    private IEnumerator DownloadCms()
+    {
+        Task<FullCmsData> task = ServerCmsLoader.Load(new Uri("http://localhost:5091/content"));
+        yield return new WaitUntil(() => task.IsCompleted);
+        CMSLoader.Instance.CMSData = task.Result ?? throw new Exception("CMS load failed!");
+        Plugin.Log.LogMessage("Loaded CMS!");
     }
 
     public void SendToAllClients(GameMessageBase message, FG_NetworkManager.DeliveryType deliveryType)
@@ -54,7 +80,9 @@ public class GlobalGameStateServer : Singleton<GlobalGameStateServer>
 
     public void StartServer()
     {
-        SetNetworkManager(FG_UnityInternetNetworkManager.HostServer("127.0.0.1", 15099, new ServerNetworkMessageProcessor()).NetworkManager);
+        SetNetworkManager(FG_UnityInternetNetworkManager.HostServer("0.0.0.0", 15099, new ServerNetworkMessageProcessor()).NetworkManager);
+        _gameStateMachine.ReplaceCurrentState(new ServerLookingForPlayersState(CMSLoader.Instance.CMSData.Shows["main_show"], _gameStateMachine, new ServerGameStateData(Config, _netObjectManager), CMSLoader.Instance.CMSData.Rounds["round_tail_tag"]));
+        _serverStarted = true;
         Plugin.Log.LogMessage(($"[GlobalGameStateServer] Hosted server on {_networkManager.HostIPAddr}:{_networkManager.HostPortNo}"));
     }
 
@@ -63,7 +91,30 @@ public class GlobalGameStateServer : Singleton<GlobalGameStateServer>
         _networkManager = networkManager;
         // will do stuff here later idfk copied from GGSC
     }
-    
+
+    private void Update()
+    {
+        if (!_serverStarted)
+        {
+            return;
+        }
+        _gameStateMachine.Update(Time.deltaTime);
+    }
+
+    private void FixedUpdate()
+    {
+        if (!_serverStarted)
+        {
+            return;
+        }
+        //TODO do prevsimulationtime potentially from GGSC.Update, may be not needed from the server though
+        _gameStateMachine.FixedUpdate(Time.fixedDeltaTime);
+        if ((_networkManager?.IsConnected ?? false) && GameStateView.IsGamePlaying)
+        {
+            _netObjectManager.UpdateAllDuringPlay();
+        }
+    }
+
     private void LogNetworkMetrics()
     {
         _networkManager?.LogMetrics();

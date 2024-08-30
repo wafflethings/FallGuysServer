@@ -1,4 +1,4 @@
-﻿namespace FallGuysServer.Catapult.Cms.DataTypes;
+﻿namespace FallGuysServer.ServerCms.DataTypes;
 
 public class StoreSectionData : Dictionary<string, StoreSection>
 {

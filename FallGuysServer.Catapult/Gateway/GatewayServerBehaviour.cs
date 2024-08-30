@@ -1,6 +1,4 @@
-﻿using System.ComponentModel;
-using System.Diagnostics;
-using Catapult.Modules.Items.Protocol.Dtos;
+﻿using Catapult.Modules.Items.Protocol.Dtos;
 using Catapult.Modules.Store.Protocol.Commands.Purchase;
 using Catapult.Modules.Store.Protocol.Commands.Retrieve;
 using Catapult.Modules.Store.Protocol.Dtos;
@@ -16,13 +14,11 @@ using FallGuys.Player.Protocol.Client.Rewards;
 using FallGuys.Player.Protocol.Client.Seasons;
 using FallGuys.Player.Protocol.Client.ShowSelector;
 using FallGuys.Player.Protocol.Client.Wallet;
-using FallGuysServer.Catapult.Cms;
-using FallGuysServer.Catapult.Cms.DataTypes;
 using FallGuysServer.Catapult.Utils;
+using FallGuysServer.ServerCms;
 using FG.Common.CMS;
 using Newtonsoft.Json;
 using WebSocketSharp;
-using WebSocketSharp.Server;
 
 namespace FallGuysServer.Catapult.Gateway;
 
@@ -31,6 +27,7 @@ public class GatewayServerBehaviour : BaseServerBehaviour
     private static FullCmsData s_cms = ServerCmsLoader.Load(new Uri("http://localhost:5091/content")).Result ?? throw new Exception("CMS load failed!");
     
     private DateTime _lastKeepAlive = DateTime.UtcNow;
+    private string _accountId; // acc id for this websocket instance
 
     private static LoadoutDto DevTestLoadout()
     {
@@ -82,7 +79,8 @@ public class GatewayServerBehaviour : BaseServerBehaviour
         
         if (message is Message<AuthenticationRequest> authRequest)
         {
-            AuthenticationResponse response = new("accountId");
+            _accountId = TokenToAccountId(authRequest.Body.Token);
+            AuthenticationResponse response = new(_accountId);
             ReplyTo(message, new Result<AuthenticationResponse>(response));
             return;
         }
@@ -95,7 +93,7 @@ public class GatewayServerBehaviour : BaseServerBehaviour
         // Matchmaking
         if (message is Message<JoinMatchmakingCommand> joinMatchmaking)
         {
-            MatchFoundResponse response = new("localhost", new(), "127.0.0.1", "15099", string.Empty);
+            MatchFoundResponse response = new("192.168.1.9", new(), "192.168.1.9", "15099", "entryToken|" + _accountId);
             SendMessage(new Message<MatchFoundResponse>(response));
             return;
         }
@@ -227,7 +225,7 @@ public class GatewayServerBehaviour : BaseServerBehaviour
 
         if (message is Message<GetProfileQuery> getProfileQuery)
         {
-            ProfileDto response = new("accountId", "Amazon Prime", [],
+            ProfileDto response = new(_accountId, "Amazon Prime", [],
                 new PlayerNameDto(0, 0, 0, PlayerNameLanguage.En, "PName"), "PlayerName3");
             ReplyTo(message, new Result<ProfileDto>(response));
             return;
@@ -254,6 +252,12 @@ public class GatewayServerBehaviour : BaseServerBehaviour
         Console.ForegroundColor = ConsoleColor.Yellow;
         Console.WriteLine($"Gateway received unimplemented: | Type = {message.GetTypeName()} | Data = {JsonConvert.SerializeObject(message)}");
         Console.ResetColor();
+    }
+
+    private string TokenToAccountId(string bodyToken)
+    {
+        //TODO this is only for the shit basic placeholder token
+        return bodyToken.Replace("sessionToken", "accountId");
     }
 
     protected override void OnClose(CloseEventArgs e)

@@ -12,7 +12,7 @@ public static class NetworkPrefabUtils
     {
         if (s_networkedPrefabHashes == null)
         {
-            FillHashDict();
+            throw new Exception("Call FillHashDict first!");
         }
 
         return s_networkedPrefabHashes[name];
@@ -22,7 +22,7 @@ public static class NetworkPrefabUtils
     {
         if (s_networkedPrefabHashes == null || s_hashToPrefab == null)
         {
-            FillHashDict();
+            throw new Exception("Call FillHashDict first!");
         }
         
         if (!s_networkedPrefabHashes.TryGetValue(name, out int hash))
@@ -33,12 +33,12 @@ public static class NetworkPrefabUtils
         return s_hashToPrefab[hash];
     }
 
-    private static void FillHashDict()
+    public static void FillHashDict(List<GameObject> networkedObjectPrefabs)
     {
         s_networkedPrefabHashes = new Dictionary<string, int>();
         s_hashToPrefab = new Dictionary<int, GameObject>();
         
-        foreach (GameObject gameObject in GlobalGameStateClient.Instance._configuration.networkedObjectPrefabs)
+        foreach (GameObject gameObject in networkedObjectPrefabs)
         {
             int hash = gameObject.name.GetHashCode();
             s_networkedPrefabHashes.Add(gameObject.name, hash);

@@ -1,14 +1,8 @@
 ﻿using Catapult.Modules.Items.Protocol.Dtos;
-using Catapult.Modules.Store.Protocol.Dtos;
 using FallGuys.Player.Protocol.Client.Cosmetics;
-using FallGuys.Player.Protocol.Client.Rewards;
-using FallGuys.Player.Protocol.Client.SeasonPasses;
 using FallGuys.Player.Protocol.Client.Seasons;
 using FallGuys.Player.Protocol.Client.ShowSelector;
-using FallGuysServer.Catapult.Cms.DataTypes;
 using FG.Common.CMS;
-using FGClient;
-using FGClient.Customiser;
 
 namespace FallGuysServer.Catapult.Utils;
 

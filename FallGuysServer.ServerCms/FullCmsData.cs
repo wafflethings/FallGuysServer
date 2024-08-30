@@ -1,8 +1,8 @@
-﻿using FallGuysServer.Catapult.Cms.DataTypes;
+﻿using FallGuysServer.ServerCms.DataTypes;
 using FG.Common.CMS;
 using Mediatonic.Tools.ParsingUtils;
 
-namespace FallGuysServer.Catapult.Cms;
+namespace FallGuysServer.ServerCms;
 
 [FullCMSData]
 public class FullCmsData : FallGuysCMSData

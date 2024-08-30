@@ -1,7 +1,6 @@
-﻿using FG.Common.CMS;
-using Mediatonic.Tools.ParsingUtils;
+﻿using Mediatonic.Tools.ParsingUtils;
 
-namespace FallGuysServer.Catapult.Cms.DataTypes;
+namespace FallGuysServer.ServerCms.DataTypes;
 
 [CMSGroup("store_bundle_slots")]
 public class StoreBundleSlot : CMSDataGroup

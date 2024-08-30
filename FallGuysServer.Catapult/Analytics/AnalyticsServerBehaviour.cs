@@ -1,7 +1,6 @@
 ﻿using Catapult.Protocol;
 using FallGuysServer.Catapult.Utils;
 using WebSocketSharp;
-using WebSocketSharp.Server;
 
 namespace FallGuysServer.Catapult.Analytics;
 

@@ -1,7 +1,6 @@
 ﻿using Catapult.Protocol;
 using Catapult.Protocol.Headers;
 using FallGuysServer.Catapult.Utils;
-using Newtonsoft.Json;
 using WebSocketSharp.Server;
 
 namespace FallGuysServer.Catapult;

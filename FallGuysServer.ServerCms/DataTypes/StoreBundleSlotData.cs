@@ -1,4 +1,4 @@
-﻿namespace FallGuysServer.Catapult.Cms.DataTypes;
+﻿namespace FallGuysServer.ServerCms.DataTypes;
 
 public class StoreBundleSlotData : Dictionary<string, StoreBundleSlot>
 {

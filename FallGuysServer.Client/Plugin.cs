@@ -1,16 +1,20 @@
 ﻿using System;
 using System.Collections;
 using BepInEx;
+using Catapult.Credentials;
 using Catapult.Network.Gateway.States;
 using Catapult.Network.RemoteServices;
 using FG.Common;
 using FG.Common.CatapultServices;
+using FG.Common.Character.MotorSystem;
 using FGClient;
 using FGClient.CatapultServices;
 using HarmonyLib;
+using UniRx;
 using UnityEngine;
 using UnityEngine.Networking;
 
+//TODO sync start of simulation time on client and server
 namespace FallGuysServer.Client;
 
 [HarmonyPatch]
@@ -21,10 +25,13 @@ public class Plugin : BaseUnityPlugin
     private const string Name = "FallGuys Private Server";
     private const string Version = "1.0.0";
 
+    public static ServicesEnvironment ServicesEnvironment;
+
     private void Awake()
     {
         Harmony harmony = new(Guid);
         harmony.PatchAll();
+        // GlobalGameStateClient.Instance.gameObject.AddComponent<DebugConnectionUi>();
     }
 
     [HarmonyPatch(typeof(SplashScreenViewModel), nameof(SplashScreenViewModel.LoadServicesData)), HarmonyPostfix]
@@ -36,14 +43,14 @@ public class Plugin : BaseUnityPlugin
             yield return __result.Current;
         }
 
-        ServicesEnvironment env = ScriptableObject.CreateInstance<ServicesEnvironment>();
-        env.LoginServer.Address = "127.0.0.1";
-        env.LoginServer.Port = 443;
-        env.GatewayServer.Address = "127.0.0.1";
-        env.GatewayServer.Port = 80;
-        env.AnalyticsServer.Address = "127.0.0.1";
-        env.AnalyticsServer.Port = 160;
-        __instance._servicesEnvironment = env;
+        ServicesEnvironment = ScriptableObject.CreateInstance<ServicesEnvironment>();
+        __instance._servicesEnvironment = ServicesEnvironment;
+        ServicesEnvironment.LoginServer.Address = "192.168.1.9";
+        ServicesEnvironment.LoginServer.Port = 443;
+        ServicesEnvironment.GatewayServer.Address = "192.168.1.9";
+        ServicesEnvironment.GatewayServer.Port = 80;
+        ServicesEnvironment.AnalyticsServer.Address = "192.168.1.9";
+        ServicesEnvironment.AnalyticsServer.Port = 160;
     }
 
     [HarmonyPatch(typeof(ServicesEnvironment.Server), nameof(ServicesEnvironment.Server.ToWebSocketNetworkHost)), HarmonyPrefix]
@@ -56,6 +63,15 @@ public class Plugin : BaseUnityPlugin
     private static bool BypassEac(ref IAntiCheatClientService __result)
     {
         __result = new DefaultAntiCheatClientService();
+        return false;
+    }
+
+    private static Debug_GuidCredentialProvider s_debugGuidCredentialProvider = new("DebugFgpsGuid");
+    
+    [HarmonyPatch(typeof(SteamIdentityProvider.SteamCredentialProvider), nameof(SteamIdentityProvider.SteamCredentialProvider.GetCredential)), HarmonyPrefix]
+    private static bool DebugReplaceSteamCredentials(ref IObservable<LoginCredential> __result)
+    {
+        __result = s_debugGuidCredentialProvider.GetCredential();
         return false;
     }
 }

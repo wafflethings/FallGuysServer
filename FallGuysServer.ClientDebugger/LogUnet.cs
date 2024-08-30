@@ -1,16 +1,16 @@
 ﻿using System.Diagnostics;
+using System.Linq;
 using FG.Common;
 using FGClient;
 using HarmonyLib;
+using UnityEngine;
 
 namespace FallGuysServer.ClientDebugger;
 
 [HarmonyPatch]
 public class LogUnet
 {
-    public static FG_NetworkManager.NetworkRequest RequestToSeeInUnityExplorer;
-    
-    [HarmonyPatch(typeof(StateConnectToGame), nameof(StateConnectToGame.HandleFailedConnection)), HarmonyPrefix]
+    /*[HarmonyPatch(typeof(StateConnectToGame), nameof(StateConnectToGame.HandleFailedConnection)), HarmonyPrefix]
     private static void LogDc()
     {
         Plugin.Logger.LogMessage($"Failed to connect: {new StackTrace()}");
@@ -44,12 +44,43 @@ public class LogUnet
     private static void SetUe(FG_NetworkManager.NetworkRequest __result)
     {
         Plugin.Logger.LogMessage($"Joined server");
-        RequestToSeeInUnityExplorer = __result;
     }
 
     [HarmonyPatch(typeof(StateGameLoading), nameof(StateGameLoading.Initialise)), HarmonyPostfix]
     private static void Init(StateGameLoading __instance)
     {
         Plugin.Logger.LogMessage($"StateGameLoading called!!!! cgm = [{__instance._clientGameManager}]");
+    }*/
+    
+    
+    [HarmonyPatch(typeof(MPGNetMotorTasks), nameof(MPGNetMotorTasks.SendMessage)), HarmonyPostfix]
+    private static void SendMotorTasks(MPGNetMotorTasks __instance)
+    {
+        Plugin.Logger.LogMessage("######## Sent message ########");
+        Plugin.Logger.LogMessage($"POS: M {__instance._nextMotorAgentMessage._snapShots[^1].TransformData.position} | P {__instance._character.transform.position}");
+        if (__instance._nextMotorAgentMessage._snapShots[^1].TransformData.position.ToString() != __instance._character.transform.position.ToString())
+        {
+            Plugin.Logger.LogMessage($"BadPos: {__instance._nextMotorAgentMessage.NumSnapshots}");
+        }
+        Plugin.Logger.LogMessage($"ROT: M {__instance._nextMotorAgentMessage._snapShots[^1].TransformData.rotation.eulerAngles} | P {__instance._character.transform.rotation.eulerAngles}");
+        if (__instance._nextMotorAgentMessage._snapShots[^1].TransformData.rotation.eulerAngles.ToString() != __instance._character.transform.rotation.eulerAngles.ToString())
+        {
+            Plugin.Logger.LogMessage($"BadRot: {__instance._nextMotorAgentMessage.NumSnapshots}");
+        }
+        Plugin.Logger.LogMessage("########################");
+    }
+    
+    [HarmonyPatch(typeof(MPGNetMotorAgentStateReceiver), nameof(MPGNetMotorAgentStateReceiver.AcceptStateMessage)), HarmonyPrefix]
+    private static void AcceptStateMessage(MPGNetMotorAgentStateReceiver __instance, ref bool detailedLogs)
+    {
+        Plugin.Logger.LogMessage("------ Begin accept state message ------");
+        detailedLogs = true;
+        __instance._detailedSnapshotLogs = true;
+    }
+    
+    [HarmonyPatch(typeof(MPGNetMotorAgentStateReceiver), nameof(MPGNetMotorAgentStateReceiver.AcceptStateMessage)), HarmonyPostfix]
+    private static void EndLog(MPGNetMotorAgentStateReceiver __instance)
+    {
+        Plugin.Logger.LogMessage("---------------------------");
     }
 }

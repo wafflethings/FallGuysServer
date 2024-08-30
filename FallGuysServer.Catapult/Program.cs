@@ -1,11 +1,9 @@
 ﻿using System.Net;
 using System.Reflection;
 using FallGuysServer.Catapult.Analytics;
-using FallGuysServer.Catapult.Cms;
 using FallGuysServer.Catapult.Gateway;
 using FallGuysServer.Catapult.Login;
-using FG.Common.CMS;
-using Mediatonic.Tools.ParsingUtils;
+using FallGuysServer.ServerCms;
 using UnityEngine;
 using WebSocketSharp.Server;
 
@@ -20,15 +18,15 @@ public static class Program
         FieldInfo fieldInfo = typeof(Debug).GetField("s_Logger", BindingFlags.GetField | BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Static) ?? throw new Exception("Couldn't find unity logger");
         fieldInfo.SetValue(null, new Logger(new ServerLogHandler())); //default unity logger makes debug.log calls error ... insane hack so we can use unity dlls inside this
         
-        WebSocketServer loginServer = new(IPAddress.Parse("127.0.0.1"), 443, false);
+        WebSocketServer loginServer = new(IPAddress.Parse("0.0.0.0"), 443, false);
         loginServer.AddWebSocketService<LoginServerBehaviour>("/ws");
         loginServer.Start();
         
-        WebSocketServer gatewayServer = new(IPAddress.Parse("127.0.0.1"), 80, false);
+        WebSocketServer gatewayServer = new(IPAddress.Parse("0.0.0.0"), 80, false);
         gatewayServer.AddWebSocketService<GatewayServerBehaviour>("/ws");
         gatewayServer.Start();
         
-        WebSocketServer analyticsServer = new(IPAddress.Parse("127.0.0.1"), 160, false);
+        WebSocketServer analyticsServer = new(IPAddress.Parse("0.0.0.0"), 160, false);
         analyticsServer.AddWebSocketService<AnalyticsServerBehaviour>("/ws");
         analyticsServer.Start();
 
