@@ -49,7 +49,7 @@ public class LoginServerBehaviour : BaseServerBehaviour
         
         if (message is Message<CreateAccountRequest> createAccountReq)
         {
-
+            Console.WriteLine("LOGIN -> ACCOUNTS | Now creating account!");
             Random rng = new Random();
             var newAccount = new User();
             var userId = Guid.NewGuid().ToString();
@@ -61,14 +61,16 @@ public class LoginServerBehaviour : BaseServerBehaviour
                 ""
             );
             
+            Console.WriteLine("LOGIN -> ACCOUNTS | Lookup request received!");
+            
             newAccount.Token = createAccountReq.Body.IdentityToken;
             newAccount.AccountType = createAccountReq.Body.IdentityType;
             newAccount.Profile = new ProfileDto(
                 userId,
-                "Player",
+                "Amazon Prime",
                 ["User"],
                 internalName,
-                "Player"
+                "Amazon Prime"
             );
             db.Add(newAccount);
             await db.SaveChangesAsync();
