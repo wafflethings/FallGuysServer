@@ -32,6 +32,7 @@ public class AccountDatabase : DbContext
 
 public class User
 {
+    public string AccountType { get; set; }
     public string Token { get; set; }
     public ProfileDto Profile { get; set; }
     public PlayerLevelDto PrestigeCrowns { get; set; }

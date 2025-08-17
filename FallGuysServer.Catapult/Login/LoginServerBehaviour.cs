@@ -2,8 +2,10 @@
 using Catapult.Protocol.Internal;
 using Catapult.Services.Login.Protocol.Client.Requests;
 using Catapult.Services.Login.Protocol.Client.Responses;
+using FallGuys.Player.Protocol.Client.Profile;
 using FallGuysServer.Catapult;
 using FallGuysServer.Catapult.Utils;
+using Microsoft.EntityFrameworkCore;
 using WebSocketSharp;
 
 namespace FallGuysServer.Catapult.Login;
@@ -13,18 +15,83 @@ public class LoginServerBehaviour : BaseServerBehaviour
     public string CurrentContentEtag = "1234";
     protected override void OnOpen()
     {
-        Console.WriteLine("Opened connection.");
+        Console.WriteLine("LOGIN | Opened connection.");
     }
 
-    protected override void OnMessage(MessageEventArgs e)
+    protected async override void OnMessage(MessageEventArgs e)
     {
         using var db = new AccountDatabase();
         Message message = e.RawData.Deserialize();
         Console.WriteLine("CLIENT -> LOGIN | Type = {0}", message.GetTypeName());
 
+        if (message is Message<LookupIdentityRequest> lookupRequest)
+        {
+            Console.WriteLine("LOGIN -> ACCOUNTS | Lookup request received!");
+            var user = await db.Users.FirstOrDefaultAsync(u => u.Token == lookupRequest.Body.IdentityToken);
+            if (user != null)
+            {
+                LookupIdentityResponse response = new LookupIdentityResponse(user.Profile.Id);
+                Result<LookupIdentityResponse> result = new(response);
+                Console.WriteLine("LOGIN -> CLIENT | Type = {0}", result.GetTypeName());
+                ReplyTo(message, result);
+            }
+            else
+            {
+                Result result = new Result();
+                result.Error = new ErrorDescription()
+                {
+                    ErrorCode = 401
+                };
+                Console.WriteLine("LOGIN -> CLIENT | ERROR! Type = {0}", result.GetTypeName());
+                ReplyTo(message, result);
+            }
+        }
+        
+        if (message is Message<CreateAccountRequest> createAccountReq)
+        {
+
+            Random rng = new Random();
+            var newAccount = new User();
+            var userId = Guid.NewGuid().ToString();
+            var internalName = new PlayerNameDto(
+                rng.Next(0, 190), 
+                rng.Next(0, 96), 
+                rng.Next(0, 198), 
+                PlayerNameLanguage.En, 
+                ""
+            );
+            
+            newAccount.Token = createAccountReq.Body.IdentityToken;
+            newAccount.AccountType = createAccountReq.Body.IdentityType;
+            newAccount.Profile = new ProfileDto(
+                userId,
+                "Player",
+                ["User"],
+                internalName,
+                "Player"
+            );
+            db.Add(newAccount);
+            await db.SaveChangesAsync();
+
+            var response = new AccountResponse(
+                userId,
+                ["User"],
+                DateTime.Now,
+                false,
+                false,
+                null,
+                null,
+                0,
+                true
+            );
+            Result<AccountResponse> result = new(response);
+            Console.WriteLine("LOGIN -> CLIENT | Type = {0}", result.GetTypeName());
+            ReplyTo(message, result);
+        }
+        
         if (message is Message<LoginRequest> loginRequest)
         {
-            var user = db.Users.FirstOrDefault(u => u.Token == loginRequest.Body.IdentityToken);
+            var user = await db.Users.FirstOrDefaultAsync(u => u.Token == loginRequest.Body.IdentityToken);
             if (user != null)
             {
                 SessionTokenResponse response = new("sessionToken" + loginRequest.Body.IdentityToken,
@@ -35,20 +102,21 @@ public class LoginServerBehaviour : BaseServerBehaviour
                 {
                     result.Error = new ErrorDescription()
                     {
-                        ErrorCode = 473 //contentupdatestep.doeshandle says it needs a 471 to update
+                        ErrorCode = 471 //contentupdatestep.doeshandle says it needs a 471 to update
                     };
                 }
+                Console.WriteLine("LOGIN -> CLIENT | Type = {0}", result.GetTypeName());
 
                 ReplyTo(message, result);
             }
             else
             {
-                SessionTokenResponse response;
                 Result result = new Result();
                 result.Error = new ErrorDescription()
                 {
-                    ErrorCode = 403 //contentupdatestep.doeshandle says it needs a 471 to update
+                    ErrorCode = 401 // authentication failed, therefore you are Unauthorized
                 };
+                Console.WriteLine("LOGIN -> CLIENT | ERROR! Type = {0}", result.GetTypeName());
 
                 ReplyTo(message, result);
             }
@@ -57,6 +125,6 @@ public class LoginServerBehaviour : BaseServerBehaviour
 
     protected override void OnClose(CloseEventArgs e)
     {
-        Console.WriteLine($"Closed connection: {e.Reason}");
+        Console.WriteLine($"LOGIN | Closed connection: {e.Reason}");
     }
 }
