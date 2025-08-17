@@ -17,7 +17,7 @@ public class AccountDatabase : DbContext
 
     public string DbPath { get; set; }
 
-    public void AccountContext()
+    public AccountDatabase()
     {
         var folder = Environment.SpecialFolder.LocalApplicationData;
         var path = Environment.GetFolderPath(folder);
@@ -32,6 +32,7 @@ public class AccountDatabase : DbContext
 
 public class User
 {
+    public string Token { get; set; }
     public ProfileDto Profile { get; set; }
     public PlayerLevelDto PrestigeCrowns { get; set; }
     public LoadoutDto Loadout { get; set; }
