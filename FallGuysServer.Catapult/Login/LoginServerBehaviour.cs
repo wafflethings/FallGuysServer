@@ -1,4 +1,5 @@
 ﻿using Catapult.Protocol;
+using Catapult.Protocol.Headers;
 using Catapult.Protocol.Internal;
 using Catapult.Services.Login.Protocol.Client.Requests;
 using Catapult.Services.Login.Protocol.Client.Responses;
@@ -62,7 +63,7 @@ public class LoginServerBehaviour : BaseServerBehaviour
             );
             
             Console.WriteLine("LOGIN -> ACCOUNTS | Lookup request received!");
-            
+            newAccount.KeycardId = rng.Next(0, 99999999);
             newAccount.Token = createAccountReq.Body.IdentityToken;
             newAccount.AccountType = createAccountReq.Body.IdentityType;
             newAccount.Profile = new ProfileDto(
@@ -72,7 +73,7 @@ public class LoginServerBehaviour : BaseServerBehaviour
                 internalName,
                 "Amazon Prime"
             );
-            db.Add(newAccount);
+            db.Users.Add(newAccount);
             await db.SaveChangesAsync();
 
             var response = new AccountResponse(
@@ -93,7 +94,9 @@ public class LoginServerBehaviour : BaseServerBehaviour
         
         if (message is Message<LoginRequest> loginRequest)
         {
+            Console.WriteLine(loginRequest.Body.IdentityType + "; " + loginRequest.Body.IdentityToken);
             var user = await db.Users.FirstOrDefaultAsync(u => u.Token == loginRequest.Body.IdentityToken);
+            Console.WriteLine(user.Profile.Id);
             if (user != null)
             {
                 SessionTokenResponse response = new("sessionToken" + loginRequest.Body.IdentityToken,
@@ -113,10 +116,13 @@ public class LoginServerBehaviour : BaseServerBehaviour
             }
             else
             {
-                Result result = new Result();
+                SessionTokenResponse response = new("sessionToken" + loginRequest.Body.IdentityToken,
+                    "accountId", ["User"], "http://192.168.1.9:5091/content", "test1",
+                    CurrentContentEtag, "0", new Dictionary<string, string>());
+                Result<SessionTokenResponse> result = new(response);
                 result.Error = new ErrorDescription()
                 {
-                    ErrorCode = 401 // authentication failed, therefore you are Unauthorized
+                    ErrorCode = 490 // authentication failed, therefore you are Unauthorized
                 };
                 Console.WriteLine("LOGIN -> CLIENT | ERROR! Type = {0}", result.GetTypeName());
 

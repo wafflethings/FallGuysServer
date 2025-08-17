@@ -6,6 +6,8 @@ using FallGuys.Player.Protocol.Client.Cosmetics;
 using FallGuys.Player.Protocol.Client.Profile;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using FallGuys.Player.Protocol.Client.PlayerLevel;
 using FallGuys.Player.Protocol.Client.Wallet;
 
@@ -22,6 +24,7 @@ public class AccountDatabase : DbContext
         var folder = Environment.SpecialFolder.LocalApplicationData;
         var path = Environment.GetFolderPath(folder);
         DbPath = System.IO.Path.Join(path, "accounts.db");
+        Database.EnsureCreated();
     }
 
     // The following configures EF to create a Sqlite database file in the
@@ -30,12 +33,19 @@ public class AccountDatabase : DbContext
         => options.UseSqlite($"Data Source={DbPath}");
 }
 
+[PrimaryKey("KeycardId")]
 public class User
 {
+    [Key]
+    public int KeycardId { get; set; }
     public string AccountType { get; set; }
     public string Token { get; set; }
+    [NotMapped]
     public ProfileDto Profile { get; set; }
+    [NotMapped]
     public PlayerLevelDto PrestigeCrowns { get; set; }
+    [NotMapped]
     public LoadoutDto Loadout { get; set; }
+    [NotMapped]
     public WalletDto Wallet { get; set; }
 }
