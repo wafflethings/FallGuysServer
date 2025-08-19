@@ -55,8 +55,7 @@ public class Plugin : BaseUnityPlugin
         QualitySettings.SetQualityLevel(QualitySettings.names.IndexOf(settingName => settingName == "Low"));
     }
 
-    [HarmonyPatch(typeof(NetMotorTasksSnapshot), nameof(NetMotorTasksSnapshot.FromMotorAgent)), 
-     HarmonyPatch(typeof(NetMotorAgentStateSnapshot), nameof(NetMotorAgentStateSnapshot.FromMotorAgent)),
-    HarmonyPostfix]
-    private static void ChangeTasks(ref SnapshotChange __result) => __result = SnapshotChange.Important;
+    // [HarmonyPatch(typeof(NetMotorTasksSnapshot), nameof(NetMotorTasksSnapshot.FromMotorAgent)), 
+    //  HarmonyPatch(typeof(NetMotorAgentStateSnapshot), nameof(NetMotorAgentStateSnapshot.FromMotorAgent)), HarmonyPostfix]
+    // private static void ChangeTasks(ref SnapshotChange __result) => __result = SnapshotChange.Important;
 }

@@ -53,7 +53,7 @@ public class LogUnet
     }*/
     
     
-    [HarmonyPatch(typeof(MPGNetMotorTasks), nameof(MPGNetMotorTasks.SendMessage)), HarmonyPostfix]
+    /*[HarmonyPatch(typeof(MPGNetMotorTasks), nameof(MPGNetMotorTasks.SendMessage)), HarmonyPostfix]
     private static void SendMotorTasks(MPGNetMotorTasks __instance)
     {
         Plugin.Logger.LogMessage("######## Sent message ########");
@@ -82,5 +82,35 @@ public class LogUnet
     private static void EndLog(MPGNetMotorAgentStateReceiver __instance)
     {
         Plugin.Logger.LogMessage("---------------------------");
-    }
+    }*/
+    
+    // [HarmonyPatch(typeof(MPGNetMotorAgentStateReceiver), nameof(MPGNetMotorAgentStateReceiver.CharacterReplication)), HarmonyPostfix]
+    // private static void Replication(MPGNetMotorAgentStateReceiver __instance, float simulationTime)
+    // {
+    //     Plugin.Logger.LogMessage($"[Replication] at {simulationTime} for character {__instance._character.gameObject} (self is {GlobalGameStateClient.Instance._clientPlayerManager?.GetMyLocalPlayer?.fgcc}) | {__instance.ReplicationMethod}");
+    // }
+    
+    /*[HarmonyPatch(typeof(MPGNetMotorAgentStateReceiver), nameof(MPGNetMotorAgentStateReceiver.InterpolateSnapshot)), HarmonyPostfix]
+    private static void InterpolateSnapshot(MPGNetMotorAgentStateReceiver __instance, float t, bool hasSnapshotWindowChanged)
+    {
+        Plugin.Logger.LogMessage($"[InterpolateSnapshot] at {t} | [HasChanged {hasSnapshotWindowChanged}] [IsRemote {__instance._character.IsRemoteCharacterOnClient}] [{(t <= __instance._futureSnapshot.Timestamp._timestamp ? "interp" : "extrap")}");
+    }*/
+    
+    /*[HarmonyPatch(typeof(ClientGameManager), nameof(ClientGameManager.HandleServerMotorAgentState)), HarmonyPrefix]
+    private static void HandleServerMotorAgentState(ClientGameManager __instance, GameMessageServerMotorAgentState msg)
+    {
+        MPGNetObject? netObject = __instance._netObjectManager.GetNetObject(msg._netObjectID);
+        Plugin.Logger.LogMessage($"{msg._netObjectID} had netObject {netObject}");
+        if (!netObject.FGCharacterContoller.IsRemoteCharacterOnClient)
+        {
+            return;
+        }
+        Plugin.Logger.LogMessage($"[MotorAgentState] for other player");
+    }*/
+
+    /*[HarmonyPatch(typeof(MPGNetTransform), nameof(MPGNetTransform.ReceiveTransformData)), HarmonyPrefix]
+    private static void Rtd(MPGNetTransform __instance, ref TransformData transformData, ref TransformFlags flags, ReceiveTransformInterpolate interpolateOption, ref float blendDuration, float blendDeltaTime = -1f)
+    {
+        // Plugin.Logger.LogMessage($"[ReceiveTransformData] {interpolateOption} {blendDuration}");
+    }*/
 }

@@ -53,7 +53,7 @@ public class ServerLoadingState : ServerGameState
 
     private void OnClientRequestSpawnPlayer(GameConnection from, GameMessageClientRequestSpawnPlayer message)
     {
-        if (GlobalGameStateServer.Instance.PlayerCharacterObjects.ContainsKey(message._networkID))
+        if (_serverGameManager.PlayerCharacterObjects.ContainsKey(message._networkID))
         {
             Plugin.Log.LogError($"[ServerLoadingState] tried to spawn character for user {message._networkID} who already had one!");
         }
@@ -86,18 +86,18 @@ public class ServerLoadingState : ServerGameState
             _receiveTransformInterpolationMode = ReceiveTransformInterpolate.FromLocal,
             _spawnData = spawnData,
             _creationMode = NetObjectSpawnData.EnumCreationMode.Spawn,
-            _objectPositioningPolicy = MPGNetObject.ObjectPositioningPolicy.DirectPositioning //this is set by something, check dm TODO add here comment
-        }, true);
+            _objectPositioningPolicy = MPGNetObject.ObjectPositioningPolicy.DirectPositioning // MPGNetObjectManager::AddNetworkAwareness forces this on the client
+        }, false);
         
         GameObject player = _gameStateData.NetObjectManager.SpawnNetObject(response);
         FallGuysCharacterController fgcc = player.GetComponent<FallGuysCharacterController>();
         fgcc.SetupOnServer(MotorAgentStateMessageSender, GetNetworkExclusionArray, SetNetworkSyncResolution, _gameStateData.NetObjectManager.GetNetObject(response._netObjectSpawnData._netID));
         //fgcc._netMotorAgentStateReceiver = new(fgcc, fgcc._pNetObject); //copied from setuponclient
         
-        GlobalGameStateServer.Instance.PlayerCharacterObjects.Add(message._networkID, _gameStateData.NetObjectManager.GetNetObject(response._netObjectSpawnData._netID));
+        _serverGameManager.PlayerCharacterObjects.Add(message._networkID, _gameStateData.NetObjectManager.GetNetObject(response._netObjectSpawnData._netID));
         GlobalGameStateServer.Instance.SendToAllClients(response, FG_NetworkManager.DeliveryType.Reliable);
 
-        if (GlobalGameStateServer.Instance.ActiveConnections.Values.Any(x => !GlobalGameStateServer.Instance.PlayerCharacterObjects.ContainsKey(x)))
+        if (GlobalGameStateServer.Instance.ActiveConnections.Values.Any(x => !_serverGameManager.PlayerCharacterObjects.ContainsKey(x)))
         {
             return;
         }
@@ -144,7 +144,7 @@ public class ServerLoadingState : ServerGameState
                 continue;
             }
             
-            MPGNetID connectionPlayerNetId = GlobalGameStateServer.Instance.PlayerCharacterObjects[fgNetId].netID_;
+            MPGNetID connectionPlayerNetId = _serverGameManager.PlayerCharacterObjects[fgNetId].netID_;
             FG_NetworkManager.DeliveryType type = connectionPlayerNetId == objectNetId ? deliveryTypeToLocalClient : deliveryTypeToRemoteClient;
             
             switch (type)

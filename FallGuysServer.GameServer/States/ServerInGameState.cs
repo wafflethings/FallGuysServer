@@ -25,12 +25,13 @@ public class ServerInGameState : ServerGameState
             return;
         }
 
-        if (GlobalGameStateServer.Instance.PlayerCharacterObjects[GlobalGameStateServer.Instance.ActiveConnections[from]] != netObject)
+        if (_serverGameManager.PlayerCharacterObjects[GlobalGameStateServer.Instance.ActiveConnections[from]] != netObject)
         {
             Plugin.Log.LogError("[ServerInGameState] ClientMotorTasks message tried to control player they do not own!");
             return;
         }
 
+        // Applies received snapshots
         foreach (NetMotorTasksSnapshot? snapshot in message._snapShots)
         {
             if (snapshot == null)
@@ -45,26 +46,14 @@ public class ServerInGameState : ServerGameState
                 continue;
             }
             
-            Plugin.Log.LogMessage($"Received ClientMotorTasks snapshot: {snapshot}");
+            // Plugin.Log.LogMessage($"Received ClientMotorTasks snapshot: {snapshot}");
             snapshot.ToMotorAgent(netObject.FGCharacterContoller.MotorAgent);
-            netObject.GetNetTransform()._logVerboseTeleports = true;
             netObject.ReceiveTransformData(snapshot.TransformData, TransformFlags.InstantReposition, ReceiveTransformInterpolate.FromLocal, 0, 0);
             netObject.GetNetTransform().MarkLatestTimestamp(snapshot.Timestamp);
             // netObject.ReceiveTransformDataBuffered(snapshot.TransformData, TransformFlags.None, snapshot.Timestamp); buffering only works for interped objects, player uses direct positioning
         }
         
-        // if (netObject.GetNetTransform().TransformChangedSufficientlyToMeritReplication())
-        // {
-        //     Plugin.Log.LogMessage("MeritReplication :3");
-        //     GameMessageServerMotorAgentState serverMotorState = new();
-        //     NetMotorAgentStateSnapshot stateSnapshot = new();
-        //     stateSnapshot.FromMotorAgent(netObject.FGCharacterContoller.MotorAgent);
-        //     stateSnapshot.TransformData = netObject.FGCharacterContoller.MotorAgent.CurrentTransformData;
-        //     serverMotorState.AddSnapshot(stateSnapshot);
-        //     GlobalGameStateServer.Instance.SendToAllClients(serverMotorState, FG_NetworkManager.DeliveryType.Reliable);
-        // }
-        
-        Plugin.Log.LogMessage($"Last {netObject.FGCharacterContoller.NetMotorAgentState.TimeSinceLastSend}");
+        // Sends the motortask snapshots to everyone - motoragentstate is done in fixedupdate of SGM
         GameMessageServerMotorTasks serverMotorTasks = new();
         serverMotorTasks.CopyFrom(message);
         // NetMotorTasksSnapshot newSnapshot = new();
@@ -72,7 +61,7 @@ public class ServerInGameState : ServerGameState
         // newSnapshot.UpdateFromTransform(netObject.FGCharacterContoller.MotorAgent);
         // serverMotorTasks.AddSnapshot(newSnapshot);
         GlobalGameStateServer.Instance.SendToAllClients(serverMotorTasks, FG_NetworkManager.DeliveryType.Reliable);
-
+        
         /*
         /*GameMessageServerMotorAgentState nextMessage = netObject.FGCharacterContoller._netMotorAgentState._nextMotorAgentMessage;
 
@@ -139,7 +128,7 @@ public class ServerInGameState : ServerGameState
 
     public override void OnDisconnect()
     {
-        //destroy player for client disconnected
+        //TODO destroy player for client disconnected
     }
 
     public override void Update(float deltaTime)

@@ -88,7 +88,16 @@ public class Program
                     Console.WriteLine($"Skipped {type.Name} - empty and ctor exists!");
                     continue;
                 }
-                
+
+                if (type.Methods.FirstOrDefault(method => method.Name == ".ctor")?.Parameters.Count != 0)
+                {
+                    Console.WriteLine($"Adding paramless to {type.Name}");
+                    MethodDefinition noParamConstructor = new(".ctor", constructorAttributes, assembly.MainModule.TypeSystem.Void);
+                    noParamConstructor.Body = new MethodBody(noParamConstructor);
+                    noParamConstructor.Body.Instructions.Add(Instruction.Create(OpCodes.Ret));
+                    type.Methods.Add(noParamConstructor);
+                }
+
                 MethodDefinition constructor = new(".ctor", constructorAttributes, assembly.MainModule.TypeSystem.Void);
                 constructor.Body = new MethodBody(constructor);
                 

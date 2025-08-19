@@ -18,7 +18,6 @@ public class GlobalGameStateServer : Singleton<GlobalGameStateServer>
 {
     public Dictionary<GameConnection, string> ConnectionToAccountId = new();
     public Dictionary<GameConnection, FG_NetworkID> ActiveConnections = new();
-    public Dictionary<FG_NetworkID, MPGNetObject> PlayerCharacterObjects = new();
     private bool _serverStarted;
     private float _logNetworkMetricsInterval = 15f;
     private GameStateMachine _gameStateMachine;
@@ -45,6 +44,8 @@ public class GlobalGameStateServer : Singleton<GlobalGameStateServer>
         _netObjectManager.AssignTransformSenders(null, null);
         _netObjectManager.SetNetworkedObjectPrefabs(config.networkedObjectPrefabs);
         _netObjectManager._networkedObjectMaterials = config.materials;
+        _netObjectManager._transformSnapshotRelay += (snapshot, recipients) => Plugin.Log.LogWarning("TransformSnapshotRelay");
+        _netObjectManager._fullTransformSnapshotRelay += (snapshot, recipients) => Plugin.Log.LogWarning("FullTransformSnapshotRelay");
 
         yield return StartCoroutine(DownloadCms());
         
@@ -81,7 +82,7 @@ public class GlobalGameStateServer : Singleton<GlobalGameStateServer>
     public void StartServer()
     {
         SetNetworkManager(FG_UnityInternetNetworkManager.HostServer("0.0.0.0", 15099, new ServerNetworkMessageProcessor()).NetworkManager);
-        _gameStateMachine.ReplaceCurrentState(new ServerLookingForPlayersState(CMSLoader.Instance.CMSData.Shows["main_show"], _gameStateMachine, new ServerGameStateData(Config, _netObjectManager), CMSLoader.Instance.CMSData.Rounds["round_tail_tag"]));
+        _gameStateMachine.ReplaceCurrentState(new ServerLookingForPlayersState(CMSLoader.Instance.CMSData.Shows["main_show"], _gameStateMachine, new ServerGameStateData(Config, _netObjectManager), CMSLoader.Instance.CMSData.Rounds["round_gauntlet_04"]));
         _serverStarted = true;
         Plugin.Log.LogMessage(($"[GlobalGameStateServer] Hosted server on {_networkManager.HostIPAddr}:{_networkManager.HostPortNo}"));
     }
@@ -98,6 +99,7 @@ public class GlobalGameStateServer : Singleton<GlobalGameStateServer>
         {
             return;
         }
+        
         _gameStateMachine.Update(Time.deltaTime);
     }
 

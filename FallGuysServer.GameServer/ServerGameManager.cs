@@ -6,17 +6,21 @@ using UnityEngine;
 
 namespace FallGuysServer.GameServer;
 
+/// <summary>
+/// Used for the individual rounds
+/// </summary>
 public class ServerGameManager : GameManager
 {
     public ServerGameSession GameSession { get; private set; }
     public bool IsGameLevelLoaded { get; private set; }
     public bool IsShutdown { get; private set; }
     public GameRules GameRules { get; private set; }
+    public Dictionary<FG_NetworkID, MPGNetObject> PlayerCharacterObjects = new();
 
     private RPCReceiver _rpcReceiver;
     private Round _round;
     private TagManager _tagManager;
-    private GameSystem[] _gameSystems = Array.Empty<GameSystem>();
+    private GameSystem[] _gameSystems = [];
 
     public ServerGameManager(MPGNetObjectManager netObjectManager) : base(netObjectManager)
     {
@@ -115,6 +119,23 @@ public class ServerGameManager : GameManager
     public void FixedUpdate(float fixedDeltaTime)
     {
         GameSession.FixedUpdateState(fixedDeltaTime);
+
+        foreach (MPGNetObject player in PlayerCharacterObjects.Values)
+        {
+            // // potentially use player.GetNetTransform().TransformChangedSufficientlyToMeritReplication())
+            //
+            // GameMessageServerMotorAgentState serverMotorState = new();
+            // NetMotorAgentStateSnapshot stateSnapshot = new();
+            // stateSnapshot.FromMotorAgent(player.FGCharacterContoller.MotorAgent);
+            // stateSnapshot.TransformData = player.FGCharacterContoller.MotorAgent.CurrentTransformData;
+            // serverMotorState.AddSnapshot(stateSnapshot);
+            // serverMotorState._netObjectID = player.netID_;
+            // if (serverMotorState._netObjectID.m_NetworkID == 0) 
+            // {
+            //     Plugin.Log.LogWarning("netId 0 should never happen");
+            // }
+            // GlobalGameStateServer.Instance.SendToAllClients(serverMotorState, FG_NetworkManager.DeliveryType.Reliable);
+        }
     }
 
     public void Update(float deltaTime)
