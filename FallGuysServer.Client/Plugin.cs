@@ -45,9 +45,9 @@ public class Plugin : BaseUnityPlugin
 
         ServicesEnvironment = ScriptableObject.CreateInstance<ServicesEnvironment>();
         __instance._servicesEnvironment = ServicesEnvironment;
-        ServicesEnvironment.LoginServer.Address = "192.168.1.9";
+        ServicesEnvironment.LoginServer.Address = "127.0.0.1";
         ServicesEnvironment.LoginServer.Port = 443;
-        ServicesEnvironment.GatewayServer.Address = "192.168.1.9";
+        ServicesEnvironment.GatewayServer.Address = "127.0.0.1";
         ServicesEnvironment.GatewayServer.Port = 80;
         ServicesEnvironment.AnalyticsServer.Address = "192.168.1.9";
         ServicesEnvironment.AnalyticsServer.Port = 160;
