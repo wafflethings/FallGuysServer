@@ -6,7 +6,7 @@ namespace FallGuysServer.ProtoDllEditor;
 
 public class Program
 {
-    private static string[] s_excludeTypes = ["Message`1"];
+    private static string[] s_excludeTypes = ["Message`1", "OperationHeader"];
     
     private static void Main(string[] args)
     {
