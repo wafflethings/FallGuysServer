@@ -96,6 +96,7 @@ public class Program
                     noParamConstructor.Body = new MethodBody(noParamConstructor);
                     noParamConstructor.Body.Instructions.Add(Instruction.Create(OpCodes.Ret));
                     type.Methods.Add(noParamConstructor);
+                    editedAssembly = true;
                 }
 
                 MethodDefinition constructor = new(".ctor", constructorAttributes, assembly.MainModule.TypeSystem.Void);
@@ -132,9 +133,7 @@ public class Program
 
                 if (hasZeroMembers)
                 {
-                    constructor.Body.Instructions.Add(Instruction.Create(OpCodes.Ldarg_0));
-                    MethodDefinition objectCtor = type.Module.ImportReference(objectType).Resolve().Methods.FirstOrDefault(method => method.Name == ".ctor") ?? throw new Exception("Didn't find object .ctor");
-                    constructor.Body.Instructions.Add(Instruction.Create(OpCodes.Call, type.Module.ImportReference(objectCtor)));
+                    continue;
                 }
                 
                 constructor.Body.Instructions.Add(Instruction.Create(OpCodes.Ret));
