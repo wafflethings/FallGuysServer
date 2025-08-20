@@ -55,7 +55,7 @@ public class AccountDatabase : DbContext
                 v => JsonSerializer.Deserialize<ColourSchemeDto>(v, new JsonSerializerOptions())
             )
             .HasColumnType("nvarchar(max)");*/
-        modelBuilder.Entity<PlayerLevelDto>().HasNoKey();
+        //modelBuilder.Entity<PlayerLevelDto>().HasNoKey();
     }
 
     public string DbPath { get; set; }
@@ -64,8 +64,8 @@ public class AccountDatabase : DbContext
     {
         var folder = Environment.SpecialFolder.LocalApplicationData;
         var path = Environment.GetFolderPath(folder);
-        DbPath = System.IO.Path.Join(path, "accounts.db");
-        Database.EnsureCreatedAsync();
+        DbPath = System.IO.Path.Join("/home/ptj/.local/share/accounts.db");
+        //Database.EnsureCreatedAsync();
     }
 
     // The following configures EF to create a Sqlite database file in the
@@ -159,8 +159,8 @@ public class User
         }
     }
     
-    public string LoadoutJson;
-    public string PlayerLevelJson;
-    public string WalletJson;
-    public string ProfileJson;
+    public string LoadoutJson { get; set; }
+    public string PlayerLevelJson { get; set; }
+    public string WalletJson { get; set; }
+    public string ProfileJson { get; set; }
 }

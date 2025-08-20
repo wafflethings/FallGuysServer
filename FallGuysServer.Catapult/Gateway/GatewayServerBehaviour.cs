@@ -17,6 +17,7 @@ using FallGuys.Player.Protocol.Client.Wallet;
 using FallGuysServer.Catapult.Utils;
 using FallGuysServer.ServerCms;
 using FG.Common.CMS;
+using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
 using WebSocketSharp;
 
@@ -24,10 +25,11 @@ namespace FallGuysServer.Catapult.Gateway;
 
 public class GatewayServerBehaviour : BaseServerBehaviour
 {
-    private static FullCmsData s_cms = ServerCmsLoader.Load(new Uri("https://cloudseeker.xyz/api/cv2/download-direct/en/f67345925bf6a342221065228faab7aae3ce4ec5.json")).Result ?? throw new Exception("CMS load failed!");
+    private static FullCmsData s_cms = ServerCmsLoader.Load(new Uri("https://cloudseeker.xyz/userstore/s5c_843728.json")).Result ?? throw new Exception("CMS load failed!");
     
     private DateTime _lastKeepAlive = DateTime.UtcNow;
     private string _accountId; // acc id for this websocket instance
+    private User localUser;
 
     private static LoadoutDto DevTestLoadout()
     {
@@ -64,12 +66,13 @@ public class GatewayServerBehaviour : BaseServerBehaviour
         }
     }
 
-    protected override void OnMessage(MessageEventArgs e)
+    protected async override void OnMessage(MessageEventArgs e)
     {
+        using var db = new AccountDatabase();
         Message message = e.RawData.Deserialize();
         Console.WriteLine($"CLIENT -> GATEWAY | Type = {message.GetTypeName()}");
 
-        Console.WriteLine(JsonConvert.SerializeObject(message));
+        //Console.WriteLine(JsonConvert.SerializeObject(message));
         
         if (message is KeepAliveMessage)
         {
@@ -79,10 +82,20 @@ public class GatewayServerBehaviour : BaseServerBehaviour
         
         if (message is Message<AuthenticationRequest> authRequest)
         {
-            _accountId = TokenToAccountId(authRequest.Body.Token);
-            AuthenticationResponse response = new(_accountId);
-            ReplyTo(message, new Result<AuthenticationResponse>(response));
-            return;
+            var user = await db.Users.FirstOrDefaultAsync(u => u.Token == authRequest.Body.Token);
+            Console.WriteLine(authRequest.Body.Token);
+            if (user != null)
+            {
+                Console.WriteLine(user.Profile.Id);
+                localUser = user;
+                AuthenticationResponse response = new(localUser.Profile.Id);
+                ReplyTo(message, new Result<AuthenticationResponse>(response));
+                return;
+            }
+            else
+            {
+                return;
+            }
         }
 
         if (message is Message<CheckSteamDlcAndRefundCommand> checkSteam)
@@ -205,7 +218,7 @@ public class GatewayServerBehaviour : BaseServerBehaviour
 
         if (message is Message<GetPlayerLevelQuery> getPlayerLevelQuery)
         {
-            PlayerLevelDto response = new(0, []);
+            PlayerLevelDto response = localUser.PrestigeCrowns;
             ReplyTo(message, new Result<PlayerLevelDto>(response));
             return;
         }
@@ -225,8 +238,7 @@ public class GatewayServerBehaviour : BaseServerBehaviour
 
         if (message is Message<GetProfileQuery> getProfileQuery)
         {
-            ProfileDto response = new(_accountId, "Amazon Prime", [],
-                new PlayerNameDto(0, 0, 0, PlayerNameLanguage.En, "PName"), "PlayerName3");
+            ProfileDto response = localUser.Profile;
             ReplyTo(message, new Result<ProfileDto>(response));
             return;
         }
@@ -244,7 +256,7 @@ public class GatewayServerBehaviour : BaseServerBehaviour
 
         if (message is Message<GetWalletQuery> getWalletQuery)
         {
-            WalletDto response = new(int.MaxValue, int.MaxValue, int.MaxValue, int.MaxValue, int.MaxValue);
+            WalletDto response = localUser.Wallet;
             ReplyTo(message, new Result<WalletDto>(response));
             return;
         }
@@ -254,10 +266,20 @@ public class GatewayServerBehaviour : BaseServerBehaviour
         Console.ResetColor();
     }
 
-    private string TokenToAccountId(string bodyToken)
+    private async Task<User?> TokenToAccountId(string bodyToken)
     {
         //TODO this is only for the shit basic placeholder token
-        return bodyToken.Replace("sessionToken", "accountId");
+        using var db = new AccountDatabase();
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Token == bodyToken);
+        if (user != null)
+        {
+            Console.WriteLine(user.Profile.Id);
+            return user;
+        }
+        else
+        {
+            return null;
+        }
     }
 
     protected override void OnClose(CloseEventArgs e)

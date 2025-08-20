@@ -4,7 +4,9 @@ using Catapult.Protocol.Internal;
 using Catapult.Services.Login.Protocol.Client.Requests;
 using Catapult.Services.Login.Protocol.Client.Responses;
 using FallGuys.Player.Protocol.Client.Cosmetics;
+using FallGuys.Player.Protocol.Client.PlayerLevel;
 using FallGuys.Player.Protocol.Client.Profile;
+using FallGuys.Player.Protocol.Client.Wallet;
 using FallGuysServer.Catapult;
 using FallGuysServer.Catapult.Gateway;
 using FallGuysServer.Catapult.Utils;
@@ -17,7 +19,7 @@ namespace FallGuysServer.Catapult.Login;
 public class LoginServerBehaviour : BaseServerBehaviour
 {
     public string CurrentContentEtag = "1234";
-    private static FullCmsData s_cms = ServerCmsLoader.Load(new Uri("https://cloudseeker.xyz/api/cv2/download-direct/en/f67345925bf6a342221065228faab7aae3ce4ec5.json")).Result ?? throw new Exception("CMS load failed!");
+    private static FullCmsData s_cms = ServerCmsLoader.Load(new Uri("https://cloudseeker.xyz/userstore/s5c_843728.json")).Result ?? throw new Exception("CMS load failed!");
     protected override void OnOpen()
     {
         Console.WriteLine("LOGIN | Opened connection.");
@@ -60,13 +62,13 @@ public class LoginServerBehaviour : BaseServerBehaviour
                 Result result = new Result();
                 result.Error = new ErrorDescription()
                 {
-                    ErrorCode = 401
+                    ErrorCode = 490
                 };
                 Console.WriteLine("LOGIN -> CLIENT | ERROR! Type = {0}", result.GetTypeName());
                 ReplyTo(message, result);
             }
         }
-        
+
         if (message is Message<CreateAccountRequest> createAccountReq)
         {
             Console.WriteLine("LOGIN -> ACCOUNTS | Now creating account!");
@@ -78,9 +80,9 @@ public class LoginServerBehaviour : BaseServerBehaviour
                 rng.Next(0, 96),
                 rng.Next(0, 198),
                 PlayerNameLanguage.En,
-                ""
+                "FALL GUYS ADMIN"
             );
-            
+
             Console.WriteLine("LOGIN -> ACCOUNTS | Lookup request received!");
             newAccount.KeycardId = rng.Next(0, 99999999);
             newAccount.Token = createAccountReq.Body.IdentityToken;
@@ -91,6 +93,10 @@ public class LoginServerBehaviour : BaseServerBehaviour
                 ["User"],
                 internalName,
                 "Amazon Prime"
+            );
+            newAccount.Wallet = new WalletDto(1000, 0, 0, 2147483647, 2147483647);
+            newAccount.PrestigeCrowns = new PlayerLevelDto(
+                0, []
             );
             newAccount.Loadout = DevTestLoadout();
             db.Users.Add(newAccount);
@@ -114,14 +120,16 @@ public class LoginServerBehaviour : BaseServerBehaviour
         
         if (message is Message<LoginRequest> loginRequest)
         {
+            var connection = db.Database.GetDbConnection();
+            Console.WriteLine("DB Path: " + connection.DataSource);
             Console.WriteLine(loginRequest.Body.IdentityType + "; " + loginRequest.Body.IdentityToken);
-            //var user = await db.Users.FirstOrDefaultAsync(u => u.Token == loginRequest.Body.IdentityToken);
+            var user = await db.Users.FirstOrDefaultAsync(u => u.Token == loginRequest.Body.IdentityToken);
             //Console.WriteLine(user);
-            var user = "";
+            //var user = "";
             if (user != null)
             {
-                SessionTokenResponse response = new("sessionToken" + loginRequest.Body.IdentityToken,
-                    "accountId", ["User"], "https://cloudseeker.xyz/userstore/s5c_843728.json", "test3",
+                SessionTokenResponse response = new(loginRequest.Body.IdentityToken,
+                    user.Profile.Id, ["User"], "https://cloudseeker.xyz/userstore/s5c_843728.json", "test3",
                     CurrentContentEtag, "0", new Dictionary<string, string>());
                 Result<SessionTokenResponse> result = new(response);
                 if (loginRequest.Body.ContentETag != CurrentContentEtag)
@@ -137,7 +145,10 @@ public class LoginServerBehaviour : BaseServerBehaviour
             }
             else
             {
-                Result result = new();
+                SessionTokenResponse response = new("",
+                    "accountId", ["User"], "https://cloudseeker.xyz/userstore/s5c_843728.json", "test3",
+                    CurrentContentEtag, "0", new Dictionary<string, string>());
+                Result<SessionTokenResponse> result = new(response);
                 result.Error = new ErrorDescription()
                 {
                     ErrorCode = 490 // authentication failed, therefore you are Unauthorized
