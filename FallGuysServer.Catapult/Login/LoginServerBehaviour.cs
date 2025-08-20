@@ -17,7 +17,7 @@ namespace FallGuysServer.Catapult.Login;
 public class LoginServerBehaviour : BaseServerBehaviour
 {
     public string CurrentContentEtag = "1234";
-    private static FullCmsData s_cms = ServerCmsLoader.Load(new Uri("http://localhost:5091/content")).Result ?? throw new Exception("CMS load failed!");
+    private static FullCmsData s_cms = ServerCmsLoader.Load(new Uri("https://cloudseeker.xyz/api/cv2/download-direct/en/f67345925bf6a342221065228faab7aae3ce4ec5.json")).Result ?? throw new Exception("CMS load failed!");
     protected override void OnOpen()
     {
         Console.WriteLine("LOGIN | Opened connection.");
@@ -115,12 +115,13 @@ public class LoginServerBehaviour : BaseServerBehaviour
         if (message is Message<LoginRequest> loginRequest)
         {
             Console.WriteLine(loginRequest.Body.IdentityType + "; " + loginRequest.Body.IdentityToken);
-            var user = await db.Users.FirstOrDefaultAsync(u => u.Token == loginRequest.Body.IdentityToken);
-            Console.WriteLine(user);
+            //var user = await db.Users.FirstOrDefaultAsync(u => u.Token == loginRequest.Body.IdentityToken);
+            //Console.WriteLine(user);
+            var user = "";
             if (user != null)
             {
                 SessionTokenResponse response = new("sessionToken" + loginRequest.Body.IdentityToken,
-                    "accountId" + user.Profile.Id, ["User"], "http://192.168.1.9:5091/content", "test1",
+                    "accountId", ["User"], "https://cloudseeker.xyz/userstore/s5c_843728.json", "test3",
                     CurrentContentEtag, "0", new Dictionary<string, string>());
                 Result<SessionTokenResponse> result = new(response);
                 if (loginRequest.Body.ContentETag != CurrentContentEtag)

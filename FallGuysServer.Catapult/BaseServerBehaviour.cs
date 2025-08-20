@@ -9,7 +9,10 @@ public abstract class BaseServerBehaviour : WebSocketBehavior
 {
     protected void ReplyTo(Message replyingTo, Message result)
     {
-        OperationHeader header = new() { RequestId = replyingTo.GetHeader<OperationHeader>()?.RequestId ?? throw new Exception("Tried to reply to message without OperationHeader."), Type = OperationType.Reply };
+        OperationHeader header = new();
+        header.RequestId = replyingTo.GetHeader<OperationHeader>()?.RequestId ??
+                           throw new Exception("Tried to reply to message without OperationHeader.");
+        header.Type = OperationType.Reply;
         result.AttachHeader(header);
         SendMessage(result);
         Console.WriteLine($"{GetType().Name} -> CLIENT | Type = {result.GetType()}");

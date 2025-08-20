@@ -24,7 +24,7 @@ namespace FallGuysServer.Catapult.Gateway;
 
 public class GatewayServerBehaviour : BaseServerBehaviour
 {
-    private static FullCmsData s_cms = ServerCmsLoader.Load(new Uri("http://localhost:5091/content")).Result ?? throw new Exception("CMS load failed!");
+    private static FullCmsData s_cms = ServerCmsLoader.Load(new Uri("https://cloudseeker.xyz/api/cv2/download-direct/en/f67345925bf6a342221065228faab7aae3ce4ec5.json")).Result ?? throw new Exception("CMS load failed!");
     
     private DateTime _lastKeepAlive = DateTime.UtcNow;
     private string _accountId; // acc id for this websocket instance
