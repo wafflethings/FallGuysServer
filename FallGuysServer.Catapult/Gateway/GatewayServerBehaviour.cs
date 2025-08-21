@@ -46,6 +46,21 @@ public class GatewayServerBehaviour : BaseServerBehaviour
         return new LoadoutDto(upper, lower, faceplate, colour, pattern, punchline, null, emotes, nameplate, nickname, null);
     }
     
+    private static LoadoutDto DefaultLoadout()
+    {
+        UpperCostumePieceDto upper = s_cms.CustomiserCostumesTop["top_none_01"].ToDto().ToDto<UpperCostumePieceDto>();
+        LowerCostumePieceDto lower = s_cms.CustomiserCostumesBottom["bottom_none_01"].ToDto().ToDto<LowerCostumePieceDto>();
+        FaceplateDto faceplate = s_cms.CustomiserFaceplates["face_generic_001"].ToDto().ToDto<FaceplateDto>();
+        ColourSchemeDto colour = s_cms.CustomiserColours["colour_generic_005"].ToDto().ToDto<ColourSchemeDto>();
+        PatternDto pattern = s_cms.CustomiserPatterns["pattern_generic_023"].ToDto().ToDto<PatternDto>();
+        PunchlineDto punchline = s_cms.CustomiserPunchlines["celebration_generic_001"].ToDto().ToDto<PunchlineDto>();
+        EmoteDto emote = s_cms.CustomiserEmotes["emote_generic_001"].ToDto().ToDto<EmoteDto>();
+        Dictionary<int, EmoteDto> emotes = new() { { 0, emote }, { 1, emote }, { 2, emote }, { 3, emote } };
+        NameplateDto nameplate = s_cms.Nameplates["nameplate_generic_003"].ToDto().ToDto<NameplateDto>();
+        NicknameDto nickname = s_cms.Nicknames["nickname_generic_001"].ToDto().ToDto<NicknameDto>();
+        return new LoadoutDto(upper, lower, faceplate, colour, pattern, punchline, null, emotes, nameplate, nickname, null);
+    }
+    
     protected override void OnOpen()
     {
         Console.WriteLine("Opened connection.");
@@ -68,7 +83,7 @@ public class GatewayServerBehaviour : BaseServerBehaviour
 
     protected async override void OnMessage(MessageEventArgs e)
     {
-        using var db = new AccountDatabase();
+        using AccountDatabase db = new();
         Message message = e.RawData.Deserialize();
         Console.WriteLine($"CLIENT -> GATEWAY | Type = {message.GetTypeName()}");
 
@@ -212,7 +227,7 @@ public class GatewayServerBehaviour : BaseServerBehaviour
 
         if (message is Message<GetLoadoutQuery> getLoadoutQuery)
         {
-            ReplyTo(message, new Result<LoadoutDto>(DevTestLoadout()));
+            ReplyTo(message, new Result<LoadoutDto>(localUser.Loadout));
             return;
         }
 
@@ -225,7 +240,8 @@ public class GatewayServerBehaviour : BaseServerBehaviour
 
         if (message is Message<ConfigureLoadoutCommand> configureLoadoutCommand)
         {
-            ReplyTo(message, new Result<LoadoutDto>(DevTestLoadout()));
+            LoadoutDto response = localUser.Loadout;
+            ReplyTo(message, new Result<LoadoutDto>(response));
             return;
         }
 

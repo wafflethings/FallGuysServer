@@ -158,9 +158,29 @@ public class User
                 : JsonSerializer.Serialize(value, new JsonSerializerOptions());
         }
     }
+    [NotMapped]
+    public CosmeticsCollectionDto CosmeticsCollection
+    {
+        get
+        {
+            if (string.IsNullOrEmpty(CosmeticsCollectionJson))
+            {
+                return new CosmeticsCollectionDto();
+            }
+
+            return JsonSerializer.Deserialize<CosmeticsCollectionDto>(CosmeticsCollectionJson, new JsonSerializerOptions());
+        }
+        set
+        {
+            CosmeticsCollectionJson = value == null
+                ? null
+                : JsonSerializer.Serialize(value, new JsonSerializerOptions());
+        }
+    }
     
     public string LoadoutJson { get; set; }
     public string PlayerLevelJson { get; set; }
     public string WalletJson { get; set; }
     public string ProfileJson { get; set; }
+    public string CosmeticsCollectionJson { get; set; }
 }
