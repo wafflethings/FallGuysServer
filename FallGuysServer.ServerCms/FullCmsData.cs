@@ -11,6 +11,7 @@ public class FullCmsData : FallGuysCMSData
     public FullStoreBundleData FullStoreBundles; // base StoreBundle doesnt have everything, why mt
     public StoreBundleSlotData StoreBundleSlots;
     public StoreSectionData StoreSections;
+    public PlayerNameDictionaryData PlayerNameDictionary;
     public TargetData Targets;
     
     public FullCmsData(Dictionary<string, object> jsonData, ILogger parsingLogger, IAsserts parsingAsserts, ParsingUtils.PauseApplicationDelegate pauseDelegate) : base(jsonData, parsingLogger, parsingAsserts, pauseDelegate)

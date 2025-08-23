@@ -1,4 +1,5 @@
-﻿using Catapult.Protocol;
+﻿using System.Data.Common;
+using Catapult.Protocol;
 using Catapult.Protocol.Headers;
 using Catapult.Protocol.Internal;
 using Catapult.Services.Login.Protocol.Client.Requests;
@@ -112,7 +113,7 @@ public class LoginServerBehaviour : BaseServerBehaviour
 
     private static CosmeticsCollectionDto DefaultCollection()
     {
-        List<LowerCostumePieceDto> bottoms = [s_cms.CustomiserCostumesBottom["bottom_none_01"].ToDto().ToDto<LowerCostumePieceDto>()]; //s_cms.CustomiserCostumesBottom.Select(x => x.Value.ToDto().ToDto<LowerCostumePieceDto>()).ToList();
+        List<LowerCostumePieceDto> bottoms = s_cms.CustomiserCostumesBottom.Select(x => x.Value.ToDto().ToDto<LowerCostumePieceDto>()).ToList();
         List<UpperCostumePieceDto> tops = s_cms.CustomiserCostumesTop.Select(x => x.Value.ToDto().ToDto<UpperCostumePieceDto>()).ToList();
         List<FaceplateDto> faceplates = s_cms.CustomiserFaceplates.Select(x => x.Value.ToDto().ToDto<FaceplateDto>()).ToList();
         List<ColourSchemeDto> colours = s_cms.CustomiserColours.Select(x => x.Value.ToDto().ToDto<ColourSchemeDto>()).ToList();
@@ -128,17 +129,17 @@ public class LoginServerBehaviour : BaseServerBehaviour
 
     protected async override void OnMessage(MessageEventArgs e)
     {
-        using var db = new AccountDatabase();
+        using AccountDatabase db = new AccountDatabase();
         Message message = e.RawData.Deserialize();
         Console.WriteLine("CLIENT -> LOGIN | Type = {0}", message.GetTypeName());
 
         if (message is Message<LookupIdentityRequest> lookupRequest)
         {
             Console.WriteLine("LOGIN -> ACCOUNTS | Lookup request received!");
-            var user = await db.Users.FirstOrDefaultAsync(u => u.Token == lookupRequest.Body.IdentityToken);
+            User? user = await db.Users.FirstOrDefaultAsync(u => u.Token == lookupRequest.Body.IdentityToken);
             if (user != null)
             {
-                LookupIdentityResponse response = new LookupIdentityResponse(user.Profile.Id);
+                LookupIdentityResponse response = new(user.Profile.Id);
                 Result<LookupIdentityResponse> result = new(response);
                 Console.WriteLine("LOGIN -> CLIENT | Type = {0}", result.GetTypeName());
                 ReplyTo(message, result);
@@ -158,13 +159,13 @@ public class LoginServerBehaviour : BaseServerBehaviour
         if (message is Message<CreateAccountRequest> createAccountReq)
         {
             Console.WriteLine("LOGIN -> ACCOUNTS | Now creating account!");
-            Random rng = new Random();
-            var newAccount = new User();
-            var userId = Guid.NewGuid().ToString();
-            var fwIndex = rng.Next(0, 190);
-            var swIndex = rng.Next(0, 96);
-            var twIndex = rng.Next(0, 198);
-            var internalName = new PlayerNameDto(
+            Random rng = new();
+            User newAccount = new();
+            string userId = Guid.NewGuid().ToString();
+            int fwIndex = rng.Next(0, 189);
+            int swIndex = rng.Next(0, 95);
+            int twIndex = rng.Next(0, 197);
+            PlayerNameDto internalName = new(
                 fwIndex,
                 swIndex,
                 twIndex,
@@ -178,7 +179,9 @@ public class LoginServerBehaviour : BaseServerBehaviour
             newAccount.AccountType = createAccountReq.Body.IdentityType;
             newAccount.Profile = new ProfileDto(
                 userId,
-                cmsFirstWords[fwIndex] + " " + cmsSecondWords[swIndex] + " " + cmsThirdWords[twIndex],
+                s_cms.PlayerNameDictionary.Values.ElementAt(1).FirstWords[fwIndex] + " " + 
+                s_cms.PlayerNameDictionary.Values.ElementAt(1).SecondWords[swIndex] + " " + 
+                s_cms.PlayerNameDictionary.Values.ElementAt(1).ThirdWords[twIndex],
                 ["User"],
                 internalName,
                 "Amazon Prime"
@@ -192,7 +195,7 @@ public class LoginServerBehaviour : BaseServerBehaviour
             db.Users.Add(newAccount);
             await db.SaveChangesAsync();
 
-            var response = new AccountResponse(
+            AccountResponse response = new(
                 userId,
                 ["User"],
                 DateTime.Now,
@@ -210,10 +213,10 @@ public class LoginServerBehaviour : BaseServerBehaviour
         
         if (message is Message<LoginRequest> loginRequest)
         {
-            var connection = db.Database.GetDbConnection();
+            DbConnection connection = db.Database.GetDbConnection();
             Console.WriteLine("DB Path: " + connection.DataSource);
             Console.WriteLine(loginRequest.Body.IdentityType + "; " + loginRequest.Body.IdentityToken);
-            var user = await db.Users.FirstOrDefaultAsync(u => u.Token == loginRequest.Body.IdentityToken);
+            User? user = await db.Users.FirstOrDefaultAsync(u => u.Token == loginRequest.Body.IdentityToken);
             //Console.WriteLine(user);
             //var user = "";
             if (user != null)

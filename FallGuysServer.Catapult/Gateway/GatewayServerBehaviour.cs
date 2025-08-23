@@ -97,7 +97,7 @@ public class GatewayServerBehaviour : BaseServerBehaviour
         
         if (message is Message<AuthenticationRequest> authRequest)
         {
-            var user = await db.Users.FirstOrDefaultAsync(u => u.Token == authRequest.Body.Token);
+            User? user = await db.Users.FirstOrDefaultAsync(u => u.Token == authRequest.Body.Token);
             Console.WriteLine(authRequest.Body.Token);
             if (user != null)
             {
@@ -203,7 +203,7 @@ public class GatewayServerBehaviour : BaseServerBehaviour
 
         if (message is Message<GetCosmeticsCollectionQuery> getCosmeticsCollectionQuery)
         {
-            List<LowerCostumePieceDto> bottoms = [s_cms.CustomiserCostumesBottom["bottom_none_01"].ToDto().ToDto<LowerCostumePieceDto>()]; //s_cms.CustomiserCostumesBottom.Select(x => x.Value.ToDto().ToDto<LowerCostumePieceDto>()).ToList();
+            List<LowerCostumePieceDto> bottoms = s_cms.CustomiserCostumesBottom.Select(x => x.Value.ToDto().ToDto<LowerCostumePieceDto>()).ToList(); //List<LowerCostumePieceDto> bottoms = [s_cms.CustomiserCostumesBottom["bottom_none_01"].ToDto().ToDto<LowerCostumePieceDto>()]; 
             List<UpperCostumePieceDto> tops = s_cms.CustomiserCostumesTop.Select(x => x.Value.ToDto().ToDto<UpperCostumePieceDto>()).ToList();
             List<FaceplateDto> faceplates = s_cms.CustomiserFaceplates.Select(x => x.Value.ToDto().ToDto<FaceplateDto>()).ToList();
             List<ColourSchemeDto> colours = s_cms.CustomiserColours.Select(x => x.Value.ToDto().ToDto<ColourSchemeDto>()).ToList();
@@ -278,7 +278,7 @@ public class GatewayServerBehaviour : BaseServerBehaviour
         }
 
         Console.ForegroundColor = ConsoleColor.Yellow;
-        Console.WriteLine($"Gateway received unimplemented: | Type = {message.GetTypeName()} | Data = {JsonConvert.SerializeObject(message)}");
+        Console.WriteLine($"Gateway received unimplemented: | Type = {message.GetTypeName()} | Data = {JsonConvert.SerializeObject(message, Formatting.None)}");
         Console.ResetColor();
     }
 

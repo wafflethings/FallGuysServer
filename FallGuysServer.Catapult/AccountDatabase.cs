@@ -20,56 +20,17 @@ public class AccountDatabase : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        /*modelBuilder.Entity<User>()
-            .Property(u => u.Loadout)
-            .HasConversion(
-                v => JsonSerializer.Serialize(v, (JsonSerializerOptions)null),
-                v => JsonSerializer.Deserialize<LoadoutDto>(v, (JsonSerializerOptions)null))
-            .HasColumnName("LoadoutJson");
-
-        modelBuilder.Entity<User>()
-            .Property(u => u.PrestigeCrowns)
-            .HasConversion(
-                v => JsonSerializer.Serialize(v, (JsonSerializerOptions)null),
-                v => JsonSerializer.Deserialize<PlayerLevelDto>(v, (JsonSerializerOptions)null))
-            .HasColumnName("PrestigeCrownsJson");
-
-        modelBuilder.Entity<User>()
-            .Property(u => u.Profile)
-            .HasConversion(
-                v => JsonSerializer.Serialize(v, (JsonSerializerOptions)null),
-                v => JsonSerializer.Deserialize<ProfileDto>(v, (JsonSerializerOptions)null))
-            .HasColumnName("ProfileJson");
-
-        modelBuilder.Entity<User>()
-            .Property(u => u.Wallet)
-            .HasConversion(
-                v => JsonSerializer.Serialize(v, (JsonSerializerOptions)null),
-                v => JsonSerializer.Deserialize<WalletDto>(v, (JsonSerializerOptions)null))
-            .HasColumnName("WalletJson");
-        modelBuilder.Entity<ColourSchemeDto>().HasNoKey();
-        modelBuilder.Entity<LoadoutDto>()
-            .Property(l => l.ColourScheme)
-            .HasConversion(
-                v => JsonSerializer.Serialize(v, new JsonSerializerOptions()),
-                v => JsonSerializer.Deserialize<ColourSchemeDto>(v, new JsonSerializerOptions())
-            )
-            .HasColumnType("nvarchar(max)");*/
-        //modelBuilder.Entity<PlayerLevelDto>().HasNoKey();
+        
     }
 
     public string DbPath { get; set; }
 
     public AccountDatabase()
     {
-        var folder = Environment.SpecialFolder.LocalApplicationData;
-        var path = Environment.GetFolderPath(folder);
-        DbPath = System.IO.Path.Join("/home/ptj/.local/share/accounts.db");
-        //Database.EnsureCreatedAsync();
+        DbPath = Path.Join(Environment.CurrentDirectory, "accounts.db");
+        Database.EnsureCreatedAsync();
     }
-
-    // The following configures EF to create a Sqlite database file in the
-    // special "local" folder for your platform.
+    
     protected override void OnConfiguring(DbContextOptionsBuilder options)
         => options.UseSqlite($"Data Source={DbPath}");
 }
